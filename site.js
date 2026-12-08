@@ -73,21 +73,97 @@ async function loadCars() {
     $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
-  if (PAGE === "home") { setHero(); setDeptPhotos(); } else setupTools();
+  if (PAGE === "home") { const hi = $("#hero-img"); if (hi && hi.dataset.err) hi.onerror(); setDeptPhotos(); } else setupTools();
   renderCars();
 }
 function photo(url) { return url ? (url.startsWith("http") ? url : API + url) : ""; }
 function meta(c) { return [c.mileage, c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : "")), c.drive && c.drive + " привід"].filter(Boolean).join(", "); }
 
+const HERO_PHOTO = API + "/media/3a23bed1a2fb456db0266189e5300578.jpg";  // Panamera — вирізана маскою assets/hero-mask.webp
 function setHero() {
-  const c = cars.find((x) => x.photos.length);
-  if (!c) return;
-  const src = photo(c.photos[0]);
-  $("#hero-img").src = src; $("#hero-reflect").src = src;
-  const tag = $("#hero-tag");
-  tag.innerHTML = `<b>${esc(c.year ? c.year + " " : "")}${esc(c.title)}</b>${esc(meta(c))}<strong>${esc(price(c.price))}</strong>`;
-  tag.hidden = false;
-  tag.onclick = (ev) => { ev.preventDefault(); openCar(c); };
+  const img = $("#hero-img");
+  if (!img || img.src) return;
+  img.onload = () => $("#hero").classList.add("car-in");
+  img.onerror = () => {  // авто прибрали з бази — показуємо перше фото з наявності без вирізання
+    const c = cars.find((x) => x.photos.length);
+    if (!c) { img.dataset.err = "1"; return; }
+    if (!img.dataset.fb) { img.dataset.fb = "1"; $("#hero-car").classList.add("plain"); img.src = photo(c.photos[0]); }
+  };
+  img.src = HERO_PHOTO;
+}
+
+/* ---------- Дрифт: авто ковзає під LED-стелею, поки гортаєш перший екран ---------- */
+function setupDrift() {
+  const hero = $("#hero"), car = $("#hero-car"), txt = $("#hero-text"), cv = $("#smoke");
+  if (!hero || !car || reduced) return;
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = () => { cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); window.addEventListener("resize", size);
+  // точки під колесами (у відсотках кадру фото Panamera)
+  const wheels = [[0.80, 0.70], [0.56, 0.80]].map(([x, y]) => {
+    const s = document.createElement("i"); s.style.cssText = `position:absolute;left:${x * 100}%;top:${y * 100}%;width:1px;height:1px`; car.appendChild(s); return s; });
+  const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const prog = () => { const span = hero.offsetHeight - window.innerHeight; return span > 0 ? Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / span)) : 0; };
+  let parts = [], marks = [], target = prog(), cur = target, running = false, prevW = null;
+  function apply(p) {
+    const mob = window.innerWidth < 700, e = sm(0, 1, p);
+    const x = -(mob ? 58 : 36) * e, y = (mob ? 3 : 5) * e;
+    const rot = -7 * Math.sin(Math.PI * Math.min(1, p * 1.15)) + 2 * sm(0.7, 1, p);
+    car.style.transform = `translate(${x}vw, ${y}vh) rotate(${rot}deg) scale(${1 + 0.05 * e})`;
+    txt.style.opacity = String(1 - sm(0.02, 0.28, p));
+    txt.style.transform = `translateY(${-50 * sm(0, 0.28, p)}px)`;
+  }
+  const wheelPos = () => { const o = cv.getBoundingClientRect(); return wheels.map((w) => { const r = w.getBoundingClientRect(); return [r.left - o.left, r.top - o.top]; }); };
+  function emit(from, to, speed) {
+    // дим і сліди вздовж усього шляху коліс — щоб між «кроками» прокрутки не було розривів
+    const steps = Math.max(1, Math.round(Math.hypot(to[0][0] - from[0][0], to[0][1] - from[0][1]) / 6));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      to.forEach((w, k) => {
+        const x = from[k][0] + (w[0] - from[k][0]) * t, y = from[k][1] + (w[1] - from[k][1]) * t;
+        marks.push({ x, y, a: k ? 0.16 : 0.28, k });
+        if (Math.random() < (k ? 0.35 : 0.9) * Math.min(1, speed)) parts.push({ x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 10,
+          vx: 0.5 + Math.random() * 1.6, vy: -0.25 - Math.random() * 0.6, r: 16 + Math.random() * 18, a: 0.15 + Math.random() * 0.1 });
+      });
+    }
+    if (parts.length > 700) parts.splice(0, parts.length - 700);
+    if (marks.length > 900) marks.splice(0, marks.length - 900);
+  }
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = "round"; ctx.lineWidth = 8;
+    for (let k = 0; k < 2; k++) {  // сліди шин
+      const m = marks.filter((x) => x.k === k);
+      for (let i = 1; i < m.length; i++) {
+        if (Math.hypot(m[i].x - m[i - 1].x, m[i].y - m[i - 1].y) > 40) continue;
+        ctx.strokeStyle = `rgba(4,5,7,${m[i].a})`;
+        ctx.beginPath(); ctx.moveTo(m[i - 1].x, m[i - 1].y); ctx.lineTo(m[i].x, m[i].y); ctx.stroke();
+      }
+    }
+    for (const s of parts) {  // дим
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+      g.addColorStop(0, `rgba(222,228,235,${s.a})`); g.addColorStop(1, "rgba(222,228,235,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function frame() {
+    target = prog();
+    const d = target - cur;
+    cur += Math.abs(d) < 0.0005 ? d : d * 0.12;  // плавно доганяємо прокрутку
+    apply(cur);
+    const w = wheelPos();
+    if (prevW && d > 0.0005 && cur > 0.01 && cur < 0.98) emit(prevW, w, d * 40);
+    prevW = w;
+    parts.forEach((s) => { s.x += s.vx; s.y += s.vy; s.r *= 1.022; s.a *= 0.968; });
+    parts = parts.filter((s) => s.a > 0.006);
+    marks.forEach((m) => { m.a *= 0.994; }); marks = marks.filter((m) => m.a > 0.015);
+    draw();
+    if (parts.length || Math.abs(target - cur) > 0.0005) requestAnimationFrame(frame); else running = false;
+  }
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  window.addEventListener("scroll", kick, { passive: true });
+  apply(cur);
 }
 
 const st = { q: "", brand: "", sort: "new" };
@@ -255,15 +331,19 @@ setTimeout(() => {
 function setDeptPhotos() {
   const withPh = cars.filter((c) => c.photos.length);
   const pick = (i) => withPh[Math.min(i, withPh.length - 1)];
-  const s = pick(1), d = pick(2);
+  const s = withPh.find((c) => c.id !== 6 && c.id !== 4) || pick(1);
   const img = $("#vis-sales-img");
   if (img && s) { img.onload = () => img.classList.add("ok"); img.src = photo(s.photos[0]); }
-  if ($("#ba-after") && d) { $("#ba-after").src = $("#ba-before").src = photo(d.photos[0]); }
 }
 function setupDepts() {
   const map = $(".routes");  // на телефоні — ближче до маршрутів, щоб підписи читались
   if (map && matchMedia("(max-width: 620px)").matches) map.setAttribute("viewBox", "140 22 820 160");
   const ba = $("#ba"), range = $("#ba-range");
+  document.querySelectorAll(".ba-modes button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll(".ba-modes button").forEach((x) => x.classList.toggle("on", x === b));
+    ba.classList.toggle("film-on", b.dataset.mode === "film");
+    $("#ba-tag-r").textContent = b.dataset.mode === "film" ? "Після: плівка" : "Після";
+  });
   if (ba) {
     const set = (v) => ba.style.setProperty("--x", v + "%");
     range.oninput = () => set(range.value);
@@ -310,7 +390,7 @@ $("#burger").onclick = () => {
 document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); }));
 
 /* ---------- Старт ---------- */
-if ($("#hexes")) lightsOn(buildCeiling());
+if ($("#hexes")) { lightsOn(buildCeiling()); setHero(); setupDrift(); }
 loadCars().then(() => {
   const m = location.hash.match(/^#car-(\d+)$/);
   if (m) openCar(cars.find((c) => c.id === +m[1]));
