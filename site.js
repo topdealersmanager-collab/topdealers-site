@@ -6,7 +6,8 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const price = (n) => (n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "$" : "");
-const STATUS = { available: "У салоні", transit: "В дорозі", order: "Під замовлення" };
+const PAGE = document.body.dataset.page || "home";
+const HOME_LIMIT = 6;  // на головній — кілька свіжих авто, усі — на сторінці «Авто в наявності»
 
 /* ---------- LED-стеля: шестикутні лампи вмикаються над авто ---------- */
 function buildCeiling() {
@@ -60,7 +61,7 @@ function lightsOn(lines) {
 }
 
 /* ---------- Авто з бота ---------- */
-let cars = [], filter = "sale";
+let cars = [];
 async function loadCars() {
   try {
     const r = await fetch(`${API}/api/public/cars`);
@@ -70,14 +71,14 @@ async function loadCars() {
     $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
-  setHero();
+  if (PAGE === "home") setHero(); else setupTools();
   renderCars();
 }
 function photo(url) { return url ? (url.startsWith("http") ? url : API + url) : ""; }
 function meta(c) { return [c.mileage, c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : "")), c.drive && c.drive + " привід"].filter(Boolean).join(", "); }
 
 function setHero() {
-  const c = cars.find((x) => x.status === "available" && x.photos.length) || cars.find((x) => x.photos.length);
+  const c = cars.find((x) => x.photos.length);
   if (!c) return;
   const src = photo(c.photos[0]);
   $("#hero-img").src = src; $("#hero-reflect").src = src;
@@ -87,27 +88,41 @@ function setHero() {
   tag.onclick = (ev) => { ev.preventDefault(); openCar(c); };
 }
 
+const st = { q: "", brand: "", sort: "new" };
+function setupTools() {
+  const brands = [...new Set(cars.map((c) => c.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  $("#brand").innerHTML = '<option value="">Усі марки</option>' + brands.map((b) => `<option>${esc(b)}</option>`).join("");
+  $("#q").oninput = () => { st.q = $("#q").value.trim().toLowerCase(); renderCars(); };
+  $("#brand").onchange = () => { st.brand = $("#brand").value; renderCars(); };
+  $("#sort").onchange = () => { st.sort = $("#sort").value; renderCars(); };
+}
+function listForPage() {
+  if (PAGE === "home") return cars.slice(0, HOME_LIMIT);
+  let list = cars.filter((c) => (!st.brand || c.brand === st.brand)
+    && (!st.q || `${c.year || ""} ${c.title}`.toLowerCase().includes(st.q)));
+  const by = { cheap: (a, b) => (a.price || 1e12) - (b.price || 1e12), expensive: (a, b) => (b.price || 0) - (a.price || 0),
+    year: (a, b) => (b.year || 0) - (a.year || 0) }[st.sort];
+  if (by) list = [...list].sort(by);
+  return list;
+}
 function renderCars() {
-  const list = cars.filter((c) => filter === "sale" ? true : filter === "official" ? c.origin === "official" : c.status === filter);
-  $("#stock-count").textContent = cars.length
-    ? `${cars.length} авто в продажу зараз. Оновлюється разом із нашим Telegram-каналом.`
+  const list = listForPage();
+  const n = cars.length;
+  $("#stock-count").textContent = n
+    ? (PAGE === "home" ? `Свіжі надходження. Усього в наявності — ${n} авто.` : `${n} авто в наявності. Оновлюється разом із нашим Telegram-каналом.`)
     : "Зараз усі авто розпродані — нові з'являться в Telegram-каналі першими.";
-  if (!list.length) { $("#cars").innerHTML = '<p class="empty">У цьому розділі зараз немає авто. Оберіть інший фільтр.</p>'; return; }
+  if ($("#more")) $("#more").textContent = n ? `Усі авто в наявності (${n})` : "Усі авто в наявності";
+  if (!list.length) { $("#cars").innerHTML = '<p class="empty">За цим запитом авто немає. Змініть марку або пошук.</p>'; return; }
   $("#cars").innerHTML = list.map((c) => `
     <button class="car" type="button" data-id="${c.id}">
       <div class="car-ph">${c.photos[0] ? `<img src="${esc(photo(c.photos[0]))}" alt="${esc(c.title)}" loading="lazy">` : ""}
-        ${c.origin === "official" ? '<span class="car-badge official">Офіційний</span>' : c.status !== "available" ? `<span class="car-badge">${esc(STATUS[c.status] || "")}</span>` : ""}</div>
+        ${c.origin === "official" ? '<span class="car-badge official">Офіційний</span>' : ""}</div>
       <div class="car-t">${esc(c.year ? c.year + " " : "")}${esc(c.title)}</div>
       <div class="car-m">${esc(meta(c))}</div>
       <div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}${esc(price(c.price))}</div>
     </button>`).join("");
   document.querySelectorAll(".car").forEach((b) => b.onclick = () => openCar(cars.find((c) => c.id === +b.dataset.id)));
 }
-document.querySelectorAll("#filters button").forEach((b) => b.onclick = () => {
-  filter = b.dataset.f;
-  document.querySelectorAll("#filters button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
-  renderCars();
-});
 
 /* ---------- Картка авто ---------- */
 let lastFocus = null;
@@ -166,7 +181,7 @@ $("#burger").onclick = () => {
 document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); }));
 
 /* ---------- Старт ---------- */
-lightsOn(buildCeiling());
+if ($("#hexes")) lightsOn(buildCeiling());
 loadCars().then(() => {
   const m = location.hash.match(/^#car-(\d+)$/);
   if (m) openCar(cars.find((c) => c.id === +m[1]));
