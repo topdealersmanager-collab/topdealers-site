@@ -7,7 +7,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const price = (n) => (n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "$" : "");
 const PAGE = document.body.dataset.page || "home";
-const HOME_LIMIT = 6;  // на головній — кілька свіжих авто, усі — на сторінці «Авто в наявності»
+const HOME_LIMIT = 6;
+document.documentElement.classList.add("js");
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";  // на головній — кілька свіжих авто, усі — на сторінці «Авто в наявності»
 
 /* ---------- LED-стеля: шестикутні лампи вмикаються над авто ---------- */
 function buildCeiling() {
@@ -71,7 +73,7 @@ async function loadCars() {
     $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
-  if (PAGE === "home") setHero(); else setupTools();
+  if (PAGE === "home") { setHero(); setDeptPhotos(); } else setupTools();
   renderCars();
 }
 function photo(url) { return url ? (url.startsWith("http") ? url : API + url) : ""; }
@@ -248,6 +250,54 @@ setTimeout(() => {
   openLead({ direction: "sales", service: "Передзвонити", title: "Не знайшли потрібне авто?",
     sub: "Залиште номер — підберемо варіант із наявності або під замовлення" });
 }, 40000);
+
+/* ---------- Відділи: фото й ефекти ---------- */
+function setDeptPhotos() {
+  const withPh = cars.filter((c) => c.photos.length);
+  const pick = (i) => withPh[Math.min(i, withPh.length - 1)];
+  const s = pick(1), d = pick(2);
+  const img = $("#vis-sales-img");
+  if (img && s) { img.onload = () => img.classList.add("ok"); img.src = photo(s.photos[0]); }
+  if ($("#ba-after") && d) { $("#ba-after").src = $("#ba-before").src = photo(d.photos[0]); }
+}
+function setupDepts() {
+  const map = $(".routes");  // на телефоні — ближче до маршрутів, щоб підписи читались
+  if (map && matchMedia("(max-width: 620px)").matches) map.setAttribute("viewBox", "140 22 820 160");
+  const ba = $("#ba"), range = $("#ba-range");
+  if (ba) {
+    const set = (v) => ba.style.setProperty("--x", v + "%");
+    range.oninput = () => set(range.value);
+    ba.dataset.demo = "1";
+    ba.addEventListener("pointerdown", () => { ba.dataset.demo = ""; }, { once: true });
+    ba.demo = () => {  // при першій появі лінія сама «проходить» по авто
+      if (reduced || !ba.dataset.demo) return;
+      let t0 = null;
+      const step = (t) => { t0 = t0 || t; const k = Math.min((t - t0) / 1800, 1);
+        const v = 50 + 35 * Math.sin(k * Math.PI * 2) * (1 - k); if (ba.dataset.demo) { set(v); range.value = v; }
+        if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+  }
+  const run = (el) => {
+    el.classList.add("in");
+    if (el.classList.contains("vis-import")) setTimeout(() => el.classList.add("done"), reduced ? 0 : 2100);
+    if (el.classList.contains("vis-detail") && ba) ba.demo();
+    if (el.classList.contains("vis-coding")) el.querySelectorAll(".toggles li").forEach((li, i) => setTimeout(() => li.classList.add("on"), reduced ? 0 : 300 + i * 260));
+  };
+  const vis = document.querySelectorAll(".dept-vis");
+  if (!("IntersectionObserver" in window)) { vis.forEach(run); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: 0.35 });
+  vis.forEach((v) => io.observe(v));
+}
+setupDepts();
+
+/* ---------- Нагору ---------- */
+const upBtn = $("#to-top");
+if (upBtn) {
+  const onUp = () => upBtn.classList.toggle("show", window.scrollY > window.innerHeight * 0.9);
+  window.addEventListener("scroll", onUp, { passive: true }); onUp();
+  upBtn.onclick = () => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+}
 
 /* ---------- Шапка ---------- */
 const bar = $("#top");
