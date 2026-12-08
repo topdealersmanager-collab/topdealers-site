@@ -202,10 +202,16 @@ function renderCars() {
   document.querySelectorAll(".car").forEach((b) => b.onclick = () => openCar(cars.find((c) => c.id === +b.dataset.id)));
 }
 
+/* ---------- Статистика для звітів власникам: відкриття авто й контакти з сайту ---------- */
+function track(carId, type) {
+  try { fetch(`${API}/api/public/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ car_id: carId, type }), keepalive: true }); } catch (e) {}
+}
+
 /* ---------- Картка авто ---------- */
 let lastFocus = null;
 function openCar(c) {
   if (!c) return;
+  track(c.id, "site_open");
   lastFocus = document.activeElement;
   $("#gal").innerHTML = c.photos.map((p, i) => `<img src="${esc(photo(p))}" alt="${esc(c.title)}, фото ${i + 1}" loading="${i ? "lazy" : "eager"}">`).join("");
   const specs = [["Рік", c.year], ["Пробіг", c.mileage], ["Двигун", c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : ""))], ["Привід", c.drive], ["Походження", c.origin_label], ["VIN", c.vin]]
@@ -232,6 +238,8 @@ function openCar(c) {
       <button type="button" class="up" data-up="detailing"><b>Детейлінг перед видачею</b><span>Полірування, кераміка, хімчистка</span></button>
     </div>`;
   const carName = `${c.year ? c.year + " " : ""}${c.title}`;
+  $("#sheet-body").querySelector(".btn.tg").addEventListener("click", () => track(c.id, "site_write"));
+  $("#sheet-body").querySelector('a[href^="tel:"]').addEventListener("click", () => track(c.id, "site_call"));
   $("#sheet-body").querySelectorAll("[data-up]").forEach((b) => b.onclick = () => {
     const k = b.dataset.up;
     if (k === "call") openLead({ direction: "sales", service: "Огляд авто", title: "Записатися на огляд", sub: carName, car: c.id });
