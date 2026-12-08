@@ -215,3 +215,30 @@ main > section:not(.hero) { max-width: var(--wrap); margin: 0 auto; padding: cla
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Кнопки-посилання, заявки, допродаж ---------- */
+button.link { background: none; border: 0; border-bottom: 1px solid rgba(214, 236, 255, .4); padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.lead { z-index: 70; }
+.lead-box { position: relative; width: min(460px, 100%); max-height: calc(100svh - 40px); overflow-y: auto; background: var(--graphite); border-radius: 24px; padding: 34px clamp(20px, 4vw, 32px) 28px; display: grid; gap: 14px; }
+.lead-box h3 { font-family: var(--display); font-weight: 700; font-size: 22px; padding-right: 44px; line-height: 1.25; }
+.lead-box h3:empty, .lead-box p:empty { display: none; }
+#lead-sub { color: #C5CAD0; margin-top: -4px; }
+.lead-box label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.lead-box label[hidden], .lead-box .btn[hidden] { display: none; }
+.lead-box .opt { font-weight: 400; color: var(--concrete); }
+.lead-box input, .lead-box textarea { width: 100%; min-width: 0; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(8, 9, 11, .55); color: var(--light); font: 500 16px var(--text); resize: vertical; }
+.lead-box input:focus, .lead-box textarea:focus { outline: 2px solid var(--led); outline-offset: 1px; border-color: transparent; }
+.lead-box .btn { width: 100%; justify-content: center; margin-top: 4px; }
+.lead-box .btn:disabled { opacity: .6; }
+.lead-err { color: #FF9C8F; font-size: 14px; min-height: 0; }
+.lead-ok h3 { padding-right: 0; }
+.lead-ok p { color: #C5CAD0; margin-top: 6px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fab { position: fixed; right: 18px; bottom: 18px; z-index: 50; padding: 14px 22px; border-radius: 999px; border: 0; background: var(--led); color: #0E0F12; font: 700 15px var(--text); cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.fab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.upsell { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.upsell h4 { grid-column: 1 / -1; margin-bottom: 4px; font-family: var(--display); font-weight: 700; font-size: 17px; }
+.up { display: grid; gap: 4px; text-align: left; padding: 16px; border-radius: 16px; border: 1px solid rgba(214, 236, 255, .16); background: rgba(214, 236, 255, .04); color: var(--light); font: inherit; text-decoration: none; cursor: pointer; }
+.up:hover { border-color: rgba(214, 236, 255, .45); }
+.up b { font-weight: 700; }
+.up span { color: #AEB4BB; font-size: 14px; }

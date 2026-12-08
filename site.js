@@ -145,7 +145,21 @@ function openCar(c) {
       <a class="btn ghost" href="${CATALOG_TG}car_${c.id}" target="_blank" rel="noopener">Відкрити в Telegram</a>
       ${c.autoria_url ? `<a class="btn ghost" href="${esc(c.autoria_url)}" target="_blank" rel="noopener">AUTO.RIA</a>` : ""}
       ${c.damage_url ? `<a class="btn ghost" href="${esc(c.damage_url)}" target="_blank" rel="noopener">Історія з аукціону</a>` : ""}
+    </div>
+    <div class="upsell">
+      <h4>Разом із цим авто</h4>
+      <button type="button" class="up" data-up="call"><b>Записатися на огляд</b><span>Покажемо авто в салоні на Чорновола, 14</span></button>
+      <button type="button" class="up" data-up="finance"><b>Кредит або лізинг</b><span>Розрахуємо платіж під ваш бюджет</span></button>
+      <a class="up" href="${API}/request?from=site&type=tradein" target="_blank" rel="noopener"><b>Обміняти своє авто</b><span>Trade-in: ваше авто в рахунок цього</span></a>
+      <button type="button" class="up" data-up="detailing"><b>Детейлінг перед видачею</b><span>Полірування, кераміка, хімчистка</span></button>
     </div>`;
+  const carName = `${c.year ? c.year + " " : ""}${c.title}`;
+  $("#sheet-body").querySelectorAll("[data-up]").forEach((b) => b.onclick = () => {
+    const k = b.dataset.up;
+    if (k === "call") openLead({ direction: "sales", service: "Огляд авто", title: "Записатися на огляд", sub: carName, car: c.id });
+    if (k === "finance") openLead({ direction: "finance", service: "Кредит / лізинг", title: "Кредит або лізинг", sub: carName, car: c.id });
+    if (k === "detailing") openLead({ direction: "detailing", service: "Детейлінг перед видачею", title: "Детейлінг перед видачею", sub: carName, car: c.id });
+  });
   $("#gal-prev").hidden = $("#gal-next").hidden = c.photos.length < 2;
   $("#sheet").hidden = false;
   document.body.style.overflow = "hidden";
@@ -164,11 +178,76 @@ $("#gal-prev").onclick = () => galStep(-1);
 $("#gal-next").onclick = () => galStep(1);
 $("#sheet").onclick = (ev) => { if (ev.target.id === "sheet") closeCar(); };
 document.addEventListener("keydown", (ev) => {
-  if ($("#sheet").hidden) return;
+  if ($("#sheet").hidden || !$("#lead").hidden) return;
   if (ev.key === "Escape") closeCar();
   if (ev.key === "ArrowLeft") galStep(-1);
   if (ev.key === "ArrowRight") galStep(1);
 });
+
+
+/* ---------- Заявки: послуги, передзвонити, допродаж ---------- */
+const SVC_TEXT = {
+  finance: "Розкажіть, яке авто розглядаєте і який бюджет на місяць — підберемо кредит, лізинг або страховку.",
+  detailing: "Залиште номер — узгодимо день і час, назвемо ціну для вашого авто.",
+  glass: "Залиште номер — узгодимо день і час, назвемо ціну для вашого авто.",
+  coding: "Напишіть марку, модель і рік — розповімо, що можна увімкнути у вашому авто.",
+  sales: "Менеджер передзвонить у робочий час і відповість на всі питання.",
+};
+let leadCtx = null, leadFocus = null;
+function openLead(o) {
+  leadCtx = o; leadFocus = document.activeElement;
+  const f = $("#lead-form");
+  f.reset();
+  $("#lead-title").textContent = o.title || "Залиште номер — зателефонуємо";
+  $("#lead-sub").textContent = o.sub ? `${o.sub}. ${SVC_TEXT[o.direction] || ""}` : (SVC_TEXT[o.direction] || SVC_TEXT.sales);
+  $("#lead-err").textContent = "";
+  $("#lead-ok").hidden = true;
+  f.querySelectorAll("label, #lead-send").forEach((x) => x.hidden = false);
+  $("#lead").hidden = false;
+  document.body.style.overflow = "hidden";
+  f.name.focus();
+  try { sessionStorage.setItem("td_lead_seen", "1"); } catch (e) {}
+}
+function closeLead() {
+  $("#lead").hidden = true;
+  if ($("#sheet").hidden) document.body.style.overflow = "";
+  if (leadFocus) leadFocus.focus();
+}
+$("#lead-close").onclick = closeLead;
+$("#lead").onclick = (ev) => { if (ev.target.id === "lead") closeLead(); };
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#lead").hidden) closeLead(); });
+$("#lead-form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = ev.target, err = $("#lead-err"), btn = $("#lead-send");
+  const name = f.name.value.trim(), phone = f.phone.value.trim();
+  if (!name) { err.textContent = "Вкажіть ваше ім'я."; f.name.focus(); return; }
+  if (phone.replace(/\D/g, "").length < 9) { err.textContent = "Вкажіть номер телефону, щоб ми могли передзвонити."; f.phone.focus(); return; }
+  err.textContent = ""; btn.disabled = true; btn.textContent = "Надсилаємо…";
+  try {
+    const r = await fetch(API + "/api/public/lead", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone, comment: f.comment.value.trim(), website: f.website.value,
+        direction: leadCtx.direction, service: leadCtx.service || "", car_id: leadCtx.car || null, source: "site" }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || "Не вдалося надіслати заявку.");
+    f.querySelectorAll("label, #lead-send").forEach((x) => x.hidden = true);
+    $("#lead-sub").textContent = ""; $("#lead-title").textContent = "";
+    $("#lead-ok").hidden = false;
+    try { localStorage.setItem("td_lead_sent", String(Date.now())); } catch (e) {}
+  } catch (e) {
+    err.textContent = (e.message || "Не вдалося надіслати заявку.") + " Або подзвоніть: +380 93 330 6006.";
+  } finally { btn.disabled = false; btn.textContent = "Надіслати"; }
+};
+document.querySelectorAll("[data-svc]").forEach((b) => b.onclick = () =>
+  openLead({ direction: b.dataset.svc, service: b.dataset.name, title: b.dataset.name }));
+$("#fab").onclick = () => openLead({ direction: "sales", service: "Передзвонити", title: "Залиште номер — зателефонуємо" });
+// Одноразове вікно «зв'яжемося»: раз за сесію, через 40 с, якщо людина ще на сайті й нічого не відкрила
+setTimeout(() => {
+  let seen = false;
+  try { seen = sessionStorage.getItem("td_lead_seen") || (Date.now() - +(localStorage.getItem("td_lead_sent") || 0) < 7 * 864e5); } catch (e) {}
+  if (seen || !$("#sheet").hidden || !$("#lead").hidden) return;
+  openLead({ direction: "sales", service: "Передзвонити", title: "Не знайшли потрібне авто?",
+    sub: "Залиште номер — підберемо варіант із наявності або під замовлення" });
+}, 40000);
 
 /* ---------- Шапка ---------- */
 const bar = $("#top");

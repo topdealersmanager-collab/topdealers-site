@@ -70,6 +70,24 @@
   </div>
 </div>
 
+<!-- Заявка: послуга / передзвонити -->
+<div class="sheet lead" id="lead" hidden role="dialog" aria-modal="true" aria-labelledby="lead-title">
+  <form class="lead-box" id="lead-form" novalidate>
+    <button class="sheet-close" id="lead-close" type="button" aria-label="Закрити">✕</button>
+    <h3 id="lead-title">Залиште номер — зателефонуємо</h3>
+    <p id="lead-sub">Менеджер передзвонить у робочий час і відповість на всі питання.</p>
+    <label>Ім'я<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+380…" maxlength="20"></label>
+    <label><span>Коментар <span class="opt">необов'язково</span></span><textarea name="comment" rows="3" maxlength="1000"></textarea></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="lead-err" id="lead-err" role="alert"></p>
+    <button class="btn" type="submit" id="lead-send">Надіслати</button>
+    <div class="lead-ok" id="lead-ok" hidden><h3>Дякуємо!</h3><p>Заявку отримали. Зв'яжемося з вами найближчим часом.</p></div>
+  </form>
+</div>
+
+<button class="fab" id="fab" type="button">Зв'язатися</button>
+
 <script src="site.js"></script>
 </body>
 </html>
