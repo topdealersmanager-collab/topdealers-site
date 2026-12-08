@@ -347,10 +347,13 @@ function setupDepts() {
   const map = $(".routes");  // на телефоні — ближче до маршрутів, щоб підписи читались
   if (map && matchMedia("(max-width: 620px)").matches) map.setAttribute("viewBox", "140 22 820 160");
   const ba = $("#ba"), range = $("#ba-range");
+  ["assets/det-clean.webp", "assets/det-film.webp"].forEach((u) => { const i = new Image(); i.src = u; });  // щоб перемикання було без мерехтіння
   document.querySelectorAll(".ba-modes button").forEach((b) => b.onclick = () => {
     document.querySelectorAll(".ba-modes button").forEach((x) => x.classList.toggle("on", x === b));
-    ba.classList.toggle("film-on", b.dataset.mode === "film");
-    $("#ba-tag-r").textContent = b.dataset.mode === "film" ? "Після: плівка" : "Після";
+    const film = b.dataset.mode === "film";  // мийка: брудне → чисте з блиском; плівка: чисте → у плівці
+    $("#ba-before").src = film ? "assets/det-clean.webp" : "assets/det-dirty.webp";
+    $("#ba-after").src = film ? "assets/det-film.webp" : "assets/det-clean-shine.webp";
+    $("#ba-tag-r").textContent = film ? "Після: плівка" : "Після";
   });
   if (ba) {
     const set = (v) => ba.style.setProperty("--x", v + "%");
