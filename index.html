@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Top Dealers — автосалон у Львові: авто в наявності, підбір, комісійний продаж</title>
+<meta name="description" content="Автосалон Top Dealers у Львові на Чорновола, 14: перевірені авто в наявності, професійний підбір, комісійний продаж, trade-in і викуп, кредит, лізинг, страхування, авто під замовлення, детейлінг, мийка, кодування.">
+<meta property="og:title" content="Top Dealers — авто у Львові та під замовлення">
+<meta property="og:description" content="Авто в наявності, доставка з США, Канади, Європи та Кореї, комісійний продаж, детейлінг.">
+<meta property="og:image" content="assets/logo.png">
+<meta name="theme-color" content="#16171A">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="top-logo" href="#hero" aria-label="Top Dealers — на початок"><img src="assets/logo.png" alt="Top Dealers"></a>
+  <nav class="top-nav" aria-label="Розділи">
+    <a href="#stock">В наявності</a>
+    <a href="#services">Підбір і комісія</a>
+    <a href="#order">Під замовлення</a>
+    <a href="#faq">Питання</a>
+    <a href="#contacts">Контакти</a>
+  </nav>
+  <a class="top-call" href="tel:+380933306006">+380 93 330 6006</a>
+  <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main>
+  <!-- ПЕРШИЙ ЕКРАН: LED-стеля студії вмикається над авто -->
+  <section class="hero" id="hero">
+    <div class="ceiling" aria-hidden="true"><svg id="hexes" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="hero-car" aria-hidden="true">
+      <img id="hero-img" alt="">
+      <img id="hero-reflect" alt="">
+    </div>
+    <div class="hero-text">
+      <h1>Продаємо, підбираємо, беремо на комісію.</h1>
+      <p>Автосалон у Львові на Чорновола, 14: перевірені авто в наявності, професійний підбір під ваш бюджет і комісійний продаж вашого авто.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#stock">Дивитися авто в салоні</a>
+        <a class="btn ghost" href="#services">Підібрати або продати авто</a>
+      </div>
+    </div>
+    <a class="hero-tag" id="hero-tag" href="#stock" hidden></a>
+  </section>
+
+  <!-- АВТО В НАЯВНОСТІ (живі дані з бота) -->
+  <section class="stock" id="stock">
+    <div class="sec-head">
+      <h2>В наявності</h2>
+      <p id="stock-count">Оновлюється разом із нашим Telegram-каналом.</p>
+    </div>
+    <div class="filters" id="filters" role="tablist" aria-label="Фільтр за статусом">
+      <button type="button" data-f="sale" class="on" role="tab" aria-selected="true">Усі в продажу</button>
+      <button type="button" data-f="available" role="tab">У салоні</button>
+      <button type="button" data-f="transit" role="tab">В дорозі</button>
+      <button type="button" data-f="official" role="tab">Офіційні</button>
+    </div>
+    <div class="cars" id="cars"><p class="empty">Завантажуємо авто…</p></div>
+    <div class="stock-more">
+      <a class="btn ghost" id="more" href="https://t.me/TDupload_bot?startapp=catalog" target="_blank" rel="noopener">Весь каталог у Telegram</a>
+    </div>
+  </section>
+
+  <!-- ПОСЛУГИ -->
+  <section class="services" id="services">
+    <div class="sec-head">
+      <h2>Підбір, комісія, догляд</h2>
+      <p>Допоможемо купити, продати, обміняти, профінансувати й підготувати авто — в одному місці.</p>
+    </div>
+    <div class="svc">
+      <article class="svc-row" id="selection">
+        <h3>Професійний підбір</h3>
+        <p>Знаходимо авто під ваш бюджет і задачі: перевіряємо історію, технічний стан і документи, їдемо на огляд, торгуємося. Серед наших авто, на ринку України або під замовлення.</p>
+        <a class="link" href="https://t.me/topdealers_lviv?text=%D0%92%D1%96%D1%82%D0%B0%D1%8E!%20%D0%9F%D0%BE%D1%82%D1%80%D1%96%D0%B1%D0%B5%D0%BD%20%D0%BF%D1%96%D0%B4%D0%B1%D1%96%D1%80%20%D0%B0%D0%B2%D1%82%D0%BE." target="_blank" rel="noopener">Замовити підбір</a>
+      </article>
+      <article class="svc-row" id="commission">
+        <h3>Комісійний продаж</h3>
+        <p>Продаємо ваше авто: фото, оголошення на AUTO.RIA, пости в Telegram-каналі та Instagram, звіти про перегляди й дзвінки. Авто може стояти в нашому салоні або у вас.</p>
+        <a class="link" href="https://t.me/TDupload_bot?startapp=sell" target="_blank" rel="noopener">Подати авто на продаж</a>
+      </article>
+      <article class="svc-row" id="tradein">
+        <h3>Trade-in і викуп</h3>
+        <p>Здайте своє авто в рахунок нового або продайте його нам — оцінимо швидко й чесно, оформимо в день угоди.</p>
+        <a class="link" href="https://t.me/topdealers_lviv?text=%D0%92%D1%96%D1%82%D0%B0%D1%8E!%20%D0%A6%D1%96%D0%BA%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20trade-in%20%D0%B0%D0%B1%D0%BE%20%D0%B2%D0%B8%D0%BA%D1%83%D0%BF%20%D0%B0%D0%B2%D1%82%D0%BE." target="_blank" rel="noopener">Оцінити моє авто</a>
+      </article>
+      <article class="svc-row" id="finance">
+        <h3>Кредит, лізинг, страхування</h3>
+        <p>Допоможемо купити авто в кредит або лізинг і оформити страховку — підберемо варіант під ваш бюджет.</p>
+        <a class="link" href="https://t.me/topdealers_lviv?text=%D0%92%D1%96%D1%82%D0%B0%D1%8E!%20%D0%A6%D1%96%D0%BA%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%2F%D0%BB%D1%96%D0%B7%D0%B8%D0%BD%D0%B3%20%D0%BD%D0%B0%20%D0%B0%D0%B2%D1%82%D0%BE." target="_blank" rel="noopener">Розрахувати варіант</a>
+      </article>
+      <article class="svc-row" id="detailing">
+        <h3>Детейлінг-студія</h3>
+        <p>Полірування, захисні покриття, хімчистка салону, підготовка авто до продажу.</p>
+        <a class="link" href="https://t.me/topdealers_lviv" target="_blank" rel="noopener">Записатися</a>
+      </article>
+      <article class="svc-row" id="wash">
+        <h3>Преміум-мийка</h3>
+        <p>Делікатна ручна мийка кузова й салону для авто, які люблять.</p>
+        <a class="link" href="https://t.me/topdealers_lviv" target="_blank" rel="noopener">Записатися</a>
+      </article>
+      <article class="svc-row" id="coding">
+        <h3>Кодування авто</h3>
+        <p>Мова меню, навігація, приховані функції, адаптація авто з США, Канади та Європи під Україну.</p>
+        <a class="link" href="https://t.me/topdealers_lviv" target="_blank" rel="noopener">Дізнатися, що можна в вашому авто</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ВІДГУКИ: рейтинг Google -->
+  <section class="trust" id="reviews">
+    <div class="trust-score" aria-label="Рейтинг 4,9 з 5 у Google">
+      <span class="score">4,9</span>
+      <span class="stars" aria-hidden="true">★★★★★</span>
+      <span class="score-note">93 відгуки в Google</span>
+    </div>
+    <div class="trust-text">
+      <h2>Нам пишуть відгуки після купівлі, продажу й детейлінгу</h2>
+      <p>Прочитайте, що кажуть клієнти, — або залиште свій відгук, якщо вже були в нас.</p>
+      <div class="hero-cta">
+        <a class="btn" href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener">Читати відгуки в Google</a>
+        <a class="btn ghost" href="https://www.instagram.com/top.dealers/" target="_blank" rel="noopener">Instagram @top.dealers</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПІД ЗАМОВЛЕННЯ -->
+  <section class="order" id="order">
+    <div class="sec-head">
+      <h2>Під замовлення</h2>
+      <p>Привеземо авто з аукціонів США та Канади, з європейських площадок і з Кореї — від підбору до видачі у Львові.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Підбір і перевірка</h3><p>Шукаємо під ваш бюджет, перевіряємо історію за VIN і фото з аукціону.</p></li>
+      <li><h3>Купівля</h3><p>Торгуємося на аукціоні або викуповуємо в дилера. Ви бачите ціну до ставки.</p></li>
+      <li><h3>Доставка</h3><p>Організовуємо логістику до порту й до України, повідомляємо, де зараз авто.</p></li>
+      <li><h3>Розмитнення</h3><p>Оформлюємо документи та платежі на митниці.</p></li>
+      <li><h3>Підготовка</h3><p>Ремонт, детейлінг і кодування під Україну — у нашій студії.</p></li>
+      <li><h3>Видача у Львові</h3><p>Забираєте готове авто на Чорновола, 14.</p></li>
+    </ol>
+    <div class="countries">
+      <span>США</span><span>Канада</span><span>Європа</span><span>Корея</span>
+    </div>
+    <a class="btn" href="https://t.me/topdealers_lviv?text=%D0%92%D1%96%D1%82%D0%B0%D1%8E!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D1%96%D0%B4%D1%96%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%20%D0%BF%D1%96%D0%B4%20%D0%B7%D0%B0%D0%BC%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F." target="_blank" rel="noopener">Розповісти, яке авто шукаєте</a>
+  </section>
+
+  <!-- ПИТАННЯ -->
+  <section class="faq" id="faq">
+    <div class="sec-head"><h2>Часті питання</h2></div>
+    <details><summary>Чи можна оглянути авто перед купівлею?</summary>
+      <p>Так. Авто в наявності стоять у салоні на Чорновола, 14 — домовтеся про час із менеджером у Telegram або за телефоном.</p></details>
+    <details><summary>Скільки часу займає доставка авто під замовлення?</summary>
+      <p>Залежить від країни, аукціону й порту. Менеджер назве строки для конкретного авто ще до купівлі.</p></details>
+    <details><summary>Як перевіряєте історію авто з аукціону?</summary>
+      <p>За VIN-кодом: фото й опис пошкоджень з аукціону, пробіг, історія обслуговування — до того, як ви погодитеся на купівлю.</p></details>
+    <details><summary>Як продати своє авто через Top Dealers?</summary>
+      <p>Заповніть коротку форму в Telegram — ми опублікуємо авто в нашому каналі, а покупці зв'язуватимуться з вами напряму. Або залиште авто в нас на комісію.</p>
+      <p><a class="link" href="https://t.me/TDupload_bot?startapp=sell" target="_blank" rel="noopener">Відкрити форму</a></p></details>
+    <details><summary>Чи можна купити авто в кредит або лізинг?</summary>
+      <p>Так. Допомагаємо оформити кредит, лізинг і страхування — менеджер підбере варіант під ваш бюджет.</p></details>
+    <details><summary>Чи можна здати своє авто в рахунок нового?</summary>
+      <p>Так, працюємо за trade-in, а також викуповуємо авто. Надішліть фото й дані авто менеджеру — оцінимо.</p></details>
+    <details><summary>Чи можна підготувати до продажу авто, яке не купували у вас?</summary>
+      <p>Так, детейлінг, мийка й кодування доступні для будь-якого авто.</p></details>
+  </section>
+
+  <!-- ВАКАНСІЇ -->
+  <section class="jobs" id="jobs">
+    <h2>Працювати з нами</h2>
+    <p>Шукаємо людей, які люблять авто й уміють говорити з клієнтами. Розкажіть про себе — напишіть нам у Telegram.</p>
+    <a class="btn ghost" href="https://t.me/topdealers_lviv?text=%D0%92%D1%96%D1%82%D0%B0%D1%8E!%20%D0%A6%D1%96%D0%BA%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20%D1%80%D0%BE%D0%B1%D0%BE%D1%82%D0%B0%20%D0%B2%20Top%20Dealers." target="_blank" rel="noopener">Написати про вакансії</a>
+  </section>
+
+  <!-- КОНТАКТИ -->
+  <section class="contacts" id="contacts">
+    <div class="ct-info">
+      <h2>Приїжджайте</h2>
+      <p class="addr">Львів, вул. Чорновола, 14</p>
+      <dl class="hours" aria-label="Графік роботи салону">
+        <dt>Пн–пт</dt><dd>10:00–20:00</dd>
+        <dt>Субота</dt><dd>11:00–17:00</dd>
+        <dt>Неділя</dt><dd>12:00–15:00</dd>
+      </dl>
+      <p><a class="big-link" href="tel:+380933306006">+380 93 330 6006</a></p>
+      <p><a class="big-link" href="https://t.me/topdealers_lviv" target="_blank" rel="noopener">@topdealers_lviv</a></p>
+      <p><a class="big-link" href="mailto:topdealers.ds@gmail.com">topdealers.ds@gmail.com</a></p>
+      <ul class="res">
+        <li><a href="https://t.me/top_dealers1" target="_blank" rel="noopener">Telegram-канал з усіма авто</a></li>
+        <li><a href="https://t.me/TDupload_bot?startapp=catalog" target="_blank" rel="noopener">Каталог у Telegram</a></li>
+        <li><a href="https://www.instagram.com/top.dealers/" target="_blank" rel="noopener">Instagram @top.dealers</a></li>
+        <li><a href="https://www.instagram.com/topdealers.cars/" target="_blank" rel="noopener">Instagram авто в наявності</a></li>
+        <li><a href="https://www.instagram.com/topdealers.detailing/" target="_blank" rel="noopener">Instagram детейлінг</a></li>
+        <li><a href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener">Відгуки в Google</a></li>
+        <li><a href="https://www.threads.net/@topdealers.cars" target="_blank" rel="noopener">Threads</a></li>
+        <li><a href="https://www.facebook.com/topdealers.cars" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://t.me/TDupload_bot?startapp=sell" target="_blank" rel="noopener">Опублікувати своє авто безкоштовно</a></li>
+      </ul>
+    </div>
+    <div class="ct-map">
+      <iframe title="Top Dealers на карті" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2,+%D0%B2%D1%83%D0%BB.+%D0%A7%D0%BE%D1%80%D0%BD%D0%BE%D0%B2%D0%BE%D0%BB%D0%B0,+14&output=embed"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/logo.png" alt="Top Dealers">
+  <p>ТОВ «Limited Auto», Львів, вул. Чорновола, 14</p>
+</footer>
+
+<!-- Картка авто -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-box">
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Закрити">✕</button>
+    <div class="gal-wrap"><div class="gal" id="gal"></div>
+      <button class="gal-nav prev" id="gal-prev" type="button" aria-label="Попереднє фото">‹</button>
+      <button class="gal-nav next" id="gal-next" type="button" aria-label="Наступне фото">›</button></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<script src="site.js"></script>
+</body>
+</html>
