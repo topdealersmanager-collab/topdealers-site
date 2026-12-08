@@ -9,7 +9,8 @@
 <meta property="og:description" content="Авто в наявності, доставка з США, Канади, Європи та Кореї, комісійний продаж, детейлінг.">
 <meta property="og:image" content="assets/logo.png">
 <meta name="theme-color" content="#16171A">
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap&subset=cyrillic" rel="stylesheet">
@@ -90,7 +91,7 @@
     <p id="lead-sub">Менеджер передзвонить у робочий час і відповість на всі питання.</p>
     <label>Ім'я<input name="name" autocomplete="name" required maxlength="80"></label>
     <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+380…" maxlength="20"></label>
-    <label><span>Коментар <span class="opt">необов'язково</span></span><textarea name="comment" rows="3" maxlength="1000"></textarea></label>
+    <label><span>Коментар <span class="optional">необов'язково</span></span><textarea name="comment" rows="3" maxlength="1000"></textarea></label>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="lead-err" id="lead-err" role="alert"></p>
     <button class="btn" type="submit" id="lead-send">Надіслати</button>
@@ -100,6 +101,11 @@
 
 <button class="to-top" id="to-top" type="button" aria-label="Нагору"><svg><use href="#i-up"/></svg></button>
 <button class="fab" id="fab" type="button">Зв'язатися</button>
+<nav class="mbar" id="mbar" aria-label="Швидкий зв'язок">
+  <a href="tel:+380933306006">Подзвонити</a>
+  <a href="https://t.me/topdealers_lviv" target="_blank" rel="noopener">Telegram</a>
+  <button class="main" type="button" id="mbar-lead">Заявка</button>
+</nav>
 
 <script src="site.js"></script>
 </body>

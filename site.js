@@ -108,7 +108,7 @@ function setupDrift() {
   let parts = [], marks = [], target = prog(), cur = target, running = false, prevW = null;
   function apply(p) {
     const mob = window.innerWidth < 700, e = sm(0, 1, p);
-    const x = -(mob ? 58 : 36) * e, y = (mob ? 3 : 5) * e;
+    const x = -(mob ? 34 : 36) * e, y = (mob ? 3 : 5) * e;
     const rot = -7 * Math.sin(Math.PI * Math.min(1, p * 1.15)) + 2 * sm(0.7, 1, p);
     car.style.transform = `translate(${x}vw, ${y}vh) rotate(${rot}deg) scale(${1 + 0.05 * e})`;
     txt.style.opacity = String(1 - sm(0.02, 0.28, p));
@@ -226,7 +226,7 @@ function openCar(c) {
     <div class="sheet-cta">
       <a class="btn tg" href="https://t.me/${MANAGER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Написати менеджеру</a>
       <a class="btn ghost" href="tel:+380933306006">Подзвонити</a>
-      <a class="btn ghost" href="${CATALOG_TG}car_${c.id}" target="_blank" rel="noopener">Відкрити в Telegram</a>
+      <a class="btn ghost" href="${CATALOG_TG}car_${c.id}" target="_blank" rel="noopener">Відкрити в каталозі</a>
       ${c.autoria_url ? `<a class="btn ghost" href="${esc(c.autoria_url)}" target="_blank" rel="noopener">AUTO.RIA</a>` : ""}
       ${c.damage_url ? `<a class="btn ghost" href="${esc(c.damage_url)}" target="_blank" rel="noopener">Історія з аукціону</a>` : ""}
     </div>
@@ -326,6 +326,12 @@ $("#lead-form").onsubmit = async (ev) => {
 document.querySelectorAll("[data-svc]").forEach((b) => b.onclick = () =>
   openLead({ direction: b.dataset.svc, service: b.dataset.name, title: b.dataset.name }));
 $("#fab").onclick = () => openLead({ direction: "sales", service: "Передзвонити", title: "Залиште номер — зателефонуємо" });
+if ($("#mbar")) {  // телефон: панель «Подзвонити · Telegram · Заявка» з'являється після першого екрана
+  $("#mbar-lead").onclick = () => openLead({ direction: "sales", service: "Передзвонити", title: "Залиште номер — зателефонуємо" });
+  document.body.classList.add("has-mbar");
+  const onBar = () => $("#mbar").classList.toggle("show", PAGE !== "home" || window.scrollY > window.innerHeight * 0.6);
+  window.addEventListener("scroll", onBar, { passive: true }); onBar();
+}
 // Одноразове вікно «зв'яжемося»: раз за сесію, через 40 с, якщо людина ще на сайті й нічого не відкрила
 setTimeout(() => {
   let seen = false;
@@ -397,8 +403,9 @@ window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 $("#burger").onclick = () => {
   const open = bar.classList.toggle("open");
   $("#burger").setAttribute("aria-expanded", open);
+  document.body.style.overflow = open ? "hidden" : "";  // меню на весь екран — сторінка під ним не гортається
 };
-document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); }));
+document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); document.body.style.overflow = ""; }));
 
 /* ---------- Старт ---------- */
 if ($("#hexes")) { lightsOn(buildCeiling()); setHero(); setupDrift(); }
