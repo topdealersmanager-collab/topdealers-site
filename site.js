@@ -487,24 +487,56 @@ function makeFlow(el, photos, opt) {
     };
     anim = requestAnimationFrame(step);
   }
-  let sx = 0, sp = 0, moved = 0, lastX = 0, lastT = 0, vel = 0, down = false;
-  el.onpointerdown = (e) => { if (n < 2) return; down = true; moved = 0; sx = lastX = e.clientX; sp = pos; lastT = performance.now(); vel = 0; cancelAnimationFrame(anim); };
-  el.onpointermove = (e) => {
+  // свайп: на телефоні — дотики (надійно в Safari і в браузері Telegram), на комп'ютері — мишка
+  let sx = 0, sy = 0, sp = 0, moved = 0, lastX = 0, lastT = 0, vel = 0, down = false, axis = "";
+  const start = (x, y) => { down = true; moved = 0; axis = ""; sx = lastX = x; sy = y; sp = pos; lastT = performance.now(); vel = 0; cancelAnimationFrame(anim); };
+  const move = (x, y, e) => {
     if (!down) return;
-    const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
-    if (Math.abs(dx) < 4) return;
-    try { el.setPointerCapture(e.pointerId); } catch (er) { /* */ }
-    const now = performance.now(); vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+    const dx = x - sx, dy = y - sy;
+    moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
+    if (!axis && moved > 6) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (axis !== "x") return;
+    if (e && e.cancelable) e.preventDefault();  // горизонтальний свайп — гортаємо фото, а не сторінку
+    const now = performance.now(); vel = (x - lastX) / Math.max(1, now - lastT); lastX = x; lastT = now;
     pos = Math.max(-0.35, Math.min(n - 0.65, sp - dx / (W() * 0.5))); layout();
   };
-  el.onpointerup = (e) => {
+  const end = (target) => {
     if (!down) return; down = false;
-    if (moved < 8) { const t = e.target.closest(".fi"); pos = sp; layout(); if (t && +t.dataset.i !== idx) go(+t.dataset.i); return; }
+    if (moved < 8) { const t = target && target.closest && target.closest(".fi"); pos = sp; layout(); if (t && +t.dataset.i !== idx) go(+t.dataset.i); return; }
+    if (axis !== "x") { go(Math.round(pos)); return; }
     const base = Math.round(sp);
     go(Math.max(base - 2, Math.min(base + 2, Math.round(pos - vel * 1.1))));
   };
-  el.onpointercancel = () => { if (down) { down = false; go(Math.round(pos)); } };
+  if (n > 1) {
+    el.ontouchstart = (e) => start(e.touches[0].clientX, e.touches[0].clientY);
+    el.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    el.ontouchend = (e) => end(e.target);
+    el.ontouchcancel = () => end(null);
+    el.onmousedown = (e) => { e.preventDefault(); start(e.clientX, e.clientY); };
+    window.onmousemove = (e) => move(e.clientX, e.clientY);
+    window.onmouseup = (e) => end(e.target);
+  }
   layout();
   return { go, get index() { return idx; } };
 }
 window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) galFlow.go(galFlow.index); });
+
+/* ---------- Вигляд списку авто: великі фото / плиткою (на телефоні — 2 в ряд) ---------- */
+(function viewToggle() {
+  const box = $("#cars");
+  if (!box) return;
+  let v = "big";
+  try { v = localStorage.getItem("td_view") || "big"; } catch (e) { /* */ }
+  const t = document.createElement("div");
+  t.className = "viewtoggle";
+  t.innerHTML = `<span>Вигляд</span>
+    <button type="button" data-v="big" aria-label="Великі фото" title="Великі фото"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M3 19h18"/></svg></button>
+    <button type="button" data-v="grid" aria-label="Плиткою" title="Плиткою"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>`;
+  box.parentNode.insertBefore(t, box);
+  const apply = () => {
+    box.classList.toggle("compact", v === "grid");
+    t.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  };
+  t.querySelectorAll("button").forEach((b) => b.onclick = () => { v = b.dataset.v; try { localStorage.setItem("td_view", v); } catch (e) { /* */ } apply(); });
+  apply();
+})();
