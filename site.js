@@ -63,12 +63,13 @@ function lightsOn(lines) {
 }
 
 /* ---------- Авто з бота ---------- */
-let cars = [];
+let cars = [], usdRate = null;
 async function loadCars() {
   try {
     const r = await fetch(`${API}/api/public/cars`);
     const d = await r.json();
     cars = (d.cars || []).filter((c) => c.status !== "sold");
+    usdRate = d.usd_rate || null;
   } catch (e) {
     $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
@@ -192,13 +193,15 @@ function renderCars() {
   if ($("#more")) $("#more").textContent = n ? `Усі авто в наявності (${n})` : "Усі авто в наявності";
   if (!list.length) { $("#cars").innerHTML = '<p class="empty">За цим запитом авто немає. Змініть марку або пошук.</p>'; return; }
   $("#cars").innerHTML = list.map((c) => `
-    <button class="car" type="button" data-id="${c.id}">
+    <button class="car${c.origin === "official" ? " isoff" : ""}" type="button" data-id="${c.id}">
       <div class="car-ph">${c.photos[0] ? `<img src="${esc(photo(c.photos[0]))}" alt="${esc(c.title)}" loading="lazy">` : ""}
-        ${c.origin === "official" ? '<span class="car-badge official">Офіційний</span>' : ""}</div>
+        ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}</div>
       <div class="car-t">${esc(c.year ? c.year + " " : "")}${esc(c.title)}</div>
       <div class="car-m">${esc(meta(c))}</div>
-      <div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}${esc(price(c.price))}</div>
+      <div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
+      ${uah(c.price) ? `<div class="car-u">${uah(c.price)}</div>` : ""}
     </button>`).join("");
+  revealCars();
   document.querySelectorAll(".car").forEach((b) => b.onclick = () => openCar(cars.find((c) => c.id === +b.dataset.id)));
 }
 
@@ -213,13 +216,18 @@ function openCar(c) {
   if (!c) return;
   track(c.id, "site_open");
   lastFocus = document.activeElement;
-  $("#gal").innerHTML = c.photos.map((p, i) => `<img src="${esc(photo(p))}" alt="${esc(c.title)}, фото ${i + 1}" loading="${i ? "lazy" : "eager"}">`).join("");
+  const gw = $("#gal").parentNode;
+  gw.querySelectorAll(".offtab, .gal-count").forEach((x) => x.remove());
+  galFlow = makeFlow($("#gal"), c.photos.map(photo), { alt: c.title, onChange: (i) => { const k = gw.querySelector(".gal-count"); if (k) k.textContent = `${i + 1} / ${c.photos.length}`; } });
+  if (c.photos.length > 1) gw.insertAdjacentHTML("beforeend", `<span class="gal-count">1 / ${c.photos.length}</span>`);
+  if (c.origin === "official") gw.insertAdjacentHTML("beforeend", '<span class="offtab">Офіційний автомобіль</span>');
   const specs = [["Рік", c.year], ["Пробіг", c.mileage], ["Двигун", c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : ""))], ["Привід", c.drive], ["Походження", c.origin_label], ["VIN", c.vin]]
     .filter((x) => x[1]);
   const text = `Вітаю! Цікавить ${c.year ? c.year + " " : ""}${c.title}${c.price ? ", " + price(c.price) : ""}. Чи актуально?`;
   $("#sheet-body").innerHTML = `
     <h3 id="sheet-title">${esc(c.year ? c.year + " " : "")}${esc(c.title)}</h3>
-    <div class="price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}${esc(price(c.price))}</div>
+    <div class="price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
+    ${uah(c.price) ? `<div class="car-u">${uah(c.price)} за курсом НБУ</div>` : ""}
     <div class="specs">${specs.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
     ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
     ${c.equipment.length ? `<ul class="equip">${c.equipment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -259,7 +267,7 @@ function closeCar() {
   if (lastFocus) lastFocus.focus();
 }
 $("#sheet-close").onclick = closeCar;
-const galStep = (dir) => { const g = $("#gal"); g.scrollBy({ left: dir * g.clientWidth, behavior: reduced ? "auto" : "smooth" }); };
+const galStep = (dir) => { if (galFlow) galFlow.go(galFlow.index + dir); };
 $("#gal-prev").onclick = () => galStep(-1);
 $("#gal-next").onclick = () => galStep(1);
 $("#sheet").onclick = (ev) => { if (ev.target.id === "sheet") closeCar(); };
@@ -413,3 +421,90 @@ loadCars().then(() => {
   const m = location.hash.match(/^#car-(\d+)$/);
   if (m) openCar(cars.find((c) => c.id === +m[1]));
 });
+
+/* ---------- Ціна в гривнях за курсом НБУ (курс віддає бот) ---------- */
+function uah(n) { return usdRate && n ? "≈ " + String(Math.round(n * usdRate / 100) * 100).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " грн" : ""; }
+
+/* ---------- Фото плавно проявляються після завантаження ---------- */
+document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);
+function markLoaded(root) { (root || document).querySelectorAll("img").forEach((i) => { if (i.complete && i.naturalWidth) i.classList.add("ld"); }); }
+
+/* ---------- Авто з'являються по черзі, коли доходиш до них ---------- */
+function revealCars() {
+  markLoaded($("#cars"));
+  const items = [...document.querySelectorAll("#cars .car")];
+  if (!("IntersectionObserver" in window) || reduced) { items.forEach((x) => x.classList.add("in")); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const k = items.indexOf(e.target) % 4;
+    setTimeout(() => e.target.classList.add("in"), k * 90);
+    io.unobserve(e.target);
+  }), { threshold: 0.12 });
+  items.forEach((x) => io.observe(x));
+}
+(function revealSections() {
+  const els = document.querySelectorAll("section h2, .dept, .section-head, .reviews, .contacts-grid");
+  if (!("IntersectionObserver" in window) || reduced) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+  els.forEach((x) => { x.classList.add("rv"); io.observe(x); });
+})();
+
+/* ---------- Фото віялом у картці авто ---------- */
+let galFlow = null;
+function makeFlow(el, photos, opt) {
+  opt = opt || {};
+  el.className = "gal flow";
+  el.innerHTML = photos.map((p, i) => `<img class="fi" data-i="${i}" data-src="${esc(p)}" alt="${esc((opt.alt || "") + ", фото " + (i + 1))}" draggable="false">`).join("");
+  const imgs = [...el.children], n = imgs.length;
+  let pos = 0, idx = 0, anim = null;
+  const W = () => el.clientWidth || 800;
+  function layout() {
+    const w = W();
+    imgs.forEach((im, i) => {
+      const d = i - pos, a = Math.abs(d), sg = Math.sign(d);
+      if (a > 4.6) { im.style.visibility = "hidden"; return; }
+      im.style.visibility = "";
+      if (a < 3.6 && !im.src) im.src = im.dataset.src;
+      const x = a <= 1 ? a * 0.26 : 0.26 + (a - 1) * 0.034;
+      const rot = a <= 1 ? a * 50 : 50;
+      const sc = a <= 1 ? 1 - a * 0.16 : 0.84 - (a - 1) * 0.05;
+      im.style.transform = `translate(-50%,-50%) translateX(${(sg * x * w).toFixed(1)}px) perspective(${w * 2}px) rotateY(${(sg * rot).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      im.style.zIndex = String(200 - Math.round(a * 20));
+      im.style.opacity = a > 3.6 ? String(Math.max(0, 4.6 - a)) : "";
+      im.style.filter = a > 0.5 ? `brightness(${(1 - Math.min(a, 3) * 0.12).toFixed(2)})` : "";
+    });
+    const ni = Math.max(0, Math.min(n - 1, Math.round(pos)));
+    if (ni !== idx) { idx = ni; if (opt.onChange) opt.onChange(idx); }
+  }
+  function go(t) {
+    t = Math.max(0, Math.min(n - 1, t));
+    cancelAnimationFrame(anim);
+    const from = pos, start = performance.now(), dur = reduced ? 1 : 420;
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      pos = from + (t - from) * e; layout();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  let sx = 0, sp = 0, moved = 0, lastX = 0, lastT = 0, vel = 0, down = false;
+  el.onpointerdown = (e) => { if (n < 2) return; down = true; moved = 0; sx = lastX = e.clientX; sp = pos; lastT = performance.now(); vel = 0; cancelAnimationFrame(anim); };
+  el.onpointermove = (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
+    if (Math.abs(dx) < 4) return;
+    try { el.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+    const now = performance.now(); vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+    pos = Math.max(-0.35, Math.min(n - 0.65, sp - dx / (W() * 0.5))); layout();
+  };
+  el.onpointerup = (e) => {
+    if (!down) return; down = false;
+    if (moved < 8) { const t = e.target.closest(".fi"); pos = sp; layout(); if (t && +t.dataset.i !== idx) go(+t.dataset.i); return; }
+    const base = Math.round(sp);
+    go(Math.max(base - 2, Math.min(base + 2, Math.round(pos - vel * 1.1))));
+  };
+  el.onpointercancel = () => { if (down) { down = false; go(Math.round(pos)); } };
+  layout();
+  return { go, get index() { return idx; } };
+}
+window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) galFlow.go(galFlow.index); });
