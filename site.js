@@ -104,6 +104,7 @@ function setupTools() {
   if (qp.get("brand")) { st.brand = qp.get("brand"); $("#brand").value = st.brand; if ($("#brand").value !== st.brand) st.brand = ""; }
   models();
   if (qp.get("model")) { $("#model").value = qp.get("model"); st.model = $("#model").value; }
+  syncDD();
   const ps = cars.map((c) => c.price).filter(Boolean), ys = cars.map((c) => c.year).filter(Boolean);
   const ph = { pmin: ps.length ? Math.min(...ps) : "", pmax: ps.length ? Math.max(...ps) : "", ymin: ys.length ? Math.min(...ys) : "", ymax: ys.length ? Math.max(...ys) : "" };
   Object.keys(ph).forEach((k) => { const el = $("#" + k); if (el) { el.placeholder = ph[k]; el.oninput = () => { st[k] = +el.value.replace(/\D/g, "") || 0; renderCars(); }; } });
@@ -119,7 +120,7 @@ function setupTools() {
     Object.assign(st, { q: "", brand: "", model: "", fuel: "", drive: "", sort: "new", pmin: 0, pmax: 0, ymin: 0, ymax: 0 });
     document.querySelectorAll(".filters input").forEach((x) => x.value = "");
     document.querySelectorAll(".filters select").forEach((x) => x.value = x.id === "sort" ? "new" : "");
-    models(); syncUrl(); renderCars();
+    models(); syncUrl(); renderCars(); syncDD();
   };
   const sh = $("#f-show");
   if (sh) sh.onclick = () => $("#cars").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -734,3 +735,58 @@ function renderCarPage() {
   }
 }
 let listOverride = null;
+
+/* ---------- Гарні випадні списки замість стандартних (марка, модель, двигун, привід, сортування) ---------- */
+const DD_ALL = { brand: "Усі марки", model: "Усі моделі", fuel: "Будь-який двигун", drive: "Будь-який привід" };
+function syncDD() { document.querySelectorAll(".dd").forEach((d) => d._sync && d._sync()); }
+function enhanceSelect(sel) {
+  if (sel.dataset.dd) return;
+  sel.dataset.dd = "1";
+  const wrap = document.createElement("div");
+  wrap.className = "dd";
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "dd-btn";
+  btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-label", sel.getAttribute("aria-label") || "");
+  btn.innerHTML = '<span class="dd-val"></span><svg viewBox="0 0 24 24" class="dd-ch"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const menu = document.createElement("ul");
+  menu.className = "dd-menu"; menu.setAttribute("role", "listbox"); menu.hidden = true;
+  wrap.append(btn, menu);
+  const label = (o, i) => (i === 0 && o.value === "" && DD_ALL[sel.id]) ? DD_ALL[sel.id] : o.textContent;
+  const sync = () => {
+    const o = sel.options[sel.selectedIndex];
+    btn.querySelector(".dd-val").textContent = o ? o.textContent : "";
+    btn.classList.toggle("set", !!sel.value);
+    btn.disabled = sel.disabled; wrap.classList.toggle("off", sel.disabled);
+  };
+  wrap._sync = sync;
+  let act = -1;
+  const mark = () => menu.querySelectorAll("li").forEach((li, i) => li.classList.toggle("act", i === act));
+  const close = () => { menu.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const pick = (i) => { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); sync(); close(); btn.focus({ preventScroll: true, focusVisible: false }); };
+  const open = () => {
+    document.querySelectorAll(".dd.open").forEach((d) => d !== wrap && d.querySelector(".dd-btn").click());
+    menu.innerHTML = [...sel.options].map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}"${i === sel.selectedIndex ? ' class="on"' : ""}>${esc(label(o, i))}</li>`).join("");
+    menu.hidden = false; wrap.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+    act = sel.selectedIndex; mark();
+    const on = menu.querySelector(".on"); if (on) menu.scrollTop = on.offsetTop - menu.clientHeight / 2 + on.clientHeight / 2;
+    menu.querySelectorAll("li").forEach((li) => { li.onclick = () => pick(+li.dataset.i); li.onmouseenter = () => { act = +li.dataset.i; mark(); }; });
+  };
+  btn.onclick = () => (menu.hidden ? open() : close());
+  btn.onkeydown = (e) => {
+    if (menu.hidden) { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); open(); } return; }
+    const n = sel.options.length;
+    if (e.key === "ArrowDown") { e.preventDefault(); act = Math.min(n - 1, act + 1); mark(); menu.children[act].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "ArrowUp") { e.preventDefault(); act = Math.max(0, act - 1); mark(); menu.children[act].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (act >= 0) pick(act); }
+    if (e.key === "Escape" || e.key === "Tab") close();
+  };
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) close(); });
+  new MutationObserver(sync).observe(sel, { childList: true, attributes: true, attributeFilter: ["disabled"] });
+  sel.addEventListener("change", sync);
+  sync();
+}
+document.querySelectorAll(".filters select").forEach(enhanceSelect);
