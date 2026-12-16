@@ -14,10 +14,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=11">
+<script src="assets/hero-videos.js?v=1"></script>
 </head>
 <body data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.5 4-2 1.3a11 11 0 0 0 6.5 6.5l1.3-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -75,23 +78,27 @@
   <!-- ПЕРШИЙ ЕКРАН: відео салону (коли буде файл) або живі фото авто з наявності -->
   <section class="hero hero-stage" id="hero">
     <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
-    <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true"></video>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="eyebrow">Автосалон у Львові · з 2019 року</p>
-      <h1>Перевірені авто<br>з прозорою історією</h1>
+      <h1 id="hero-h">Перевірені авто<br>з прозорою історією</h1>
       <p class="hero-lead">Авто в наявності з чесною ціною, професійний підбір, комісійний продаж і авто під замовлення. Супроводжуємо від перевірки до оформлення.</p>
       <div class="hero-cta">
         <a class="btn" href="cars.html">Дивитися каталог</a>
-        <button class="btn ghost" type="button" data-lead="call">Зв'язатися з нами</button>
+        <button class="btn ghost" type="button" id="hero-full" hidden><svg><use href="#i-play"/></svg><span>Дивитися відео повністю</span></button>
       </div>
       <div class="hero-facts">
         <a class="rate" href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener"><svg><use href="#i-star"/></svg><b>4,9</b> у Google · 93 відгуки</a>
         <p class="hero-sold" id="sold-line" hidden></p>
       </div>
     </div>
-    <div class="hero-dots" id="hero-dots" aria-hidden="true"></div>
+    <div class="hero-reel" id="hero-reel" hidden><div class="reel-row" id="reel-row" role="tablist" aria-label="Відео й фото на першому екрані"></div></div>
   </section>
+
+  <!-- Повне відео зі звуком -->
+  <div class="sheet vplay" id="vplay" hidden role="dialog" aria-modal="true" aria-label="Відео">
+    <div class="vplay-box"><button class="sheet-close" id="vplay-close" type="button" aria-label="Закрити">✕</button><div class="vplay-frame" id="vplay-frame"></div></div>
+  </div>
 
   <!-- ОБЕРИ СВІЙ АВТОМОБІЛЬ: марки з наявності -->
   <section class="sec" id="brands">
@@ -301,6 +308,6 @@
 </nav>
 
 <script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>
-<script src="site.js?v=10"></script>
+<script src="site.js?v=11"></script>
 </body>
 </html>

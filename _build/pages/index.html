@@ -1,25 +1,29 @@
-<!--meta {"title":"Top Dealers — автосалон у Львові: авто в наявності, підбір, комісійний продаж","desc":"Автосалон Top Dealers у Львові на Чорновола, 14: перевірені авто в наявності, професійний підбір, комісійний продаж, trade-in і викуп, авто під замовлення, детейлінг-центр і кодування.","page":"home"}-->
+<!--meta {"title":"Top Dealers — автосалон у Львові: авто в наявності, підбір, комісійний продаж","desc":"Автосалон Top Dealers у Львові на Чорновола, 14: перевірені авто в наявності, професійний підбір, комісійний продаж, trade-in і викуп, авто під замовлення, детейлінг-центр і кодування.","page":"home","head":"\n<script src=\"assets/hero-videos.js?v=1\"></script>"}-->
 <main>
   <!-- ПЕРШИЙ ЕКРАН: відео салону (коли буде файл) або живі фото авто з наявності -->
   <section class="hero hero-stage" id="hero">
     <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
-    <video class="hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true"></video>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="eyebrow">Автосалон у Львові · з 2019 року</p>
-      <h1>Перевірені авто<br>з прозорою історією</h1>
+      <h1 id="hero-h">Перевірені авто<br>з прозорою історією</h1>
       <p class="hero-lead">Авто в наявності з чесною ціною, професійний підбір, комісійний продаж і авто під замовлення. Супроводжуємо від перевірки до оформлення.</p>
       <div class="hero-cta">
         <a class="btn" href="cars.html">Дивитися каталог</a>
-        <button class="btn ghost" type="button" data-lead="call">Зв'язатися з нами</button>
+        <button class="btn ghost" type="button" id="hero-full" hidden><svg><use href="#i-play"/></svg><span>Дивитися відео повністю</span></button>
       </div>
       <div class="hero-facts">
         <a class="rate" href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener"><svg><use href="#i-star"/></svg><b>4,9</b> у Google · 93 відгуки</a>
         <p class="hero-sold" id="sold-line" hidden></p>
       </div>
     </div>
-    <div class="hero-dots" id="hero-dots" aria-hidden="true"></div>
+    <div class="hero-reel" id="hero-reel" hidden><div class="reel-row" id="reel-row" role="tablist" aria-label="Відео й фото на першому екрані"></div></div>
   </section>
+
+  <!-- Повне відео зі звуком -->
+  <div class="sheet vplay" id="vplay" hidden role="dialog" aria-modal="true" aria-label="Відео">
+    <div class="vplay-box"><button class="sheet-close" id="vplay-close" type="button" aria-label="Закрити">✕</button><div class="vplay-frame" id="vplay-frame"></div></div>
+  </div>
 
   <!-- ОБЕРИ СВІЙ АВТОМОБІЛЬ: марки з наявності -->
   <section class="sec" id="brands">

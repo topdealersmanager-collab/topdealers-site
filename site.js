@@ -24,6 +24,7 @@ async function loadCars() {
     usdRate = d.usd_rate || null;
     setupExtras(d);
   } catch (e) {
+    if (PAGE === "home") setHero();
     if ($("#cars")) $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
@@ -35,32 +36,156 @@ async function loadCars() {
 function photo(url) { return url ? (url.startsWith("http") ? url : API + url) : ""; }
 function meta(c) { return [c.mileage, c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : "")), c.drive && c.drive + " привід"].filter(Boolean).join(", "); }
 
-/* ---------- Перший екран: відео салону (assets/hero.mp4, коли буде) або живі фото авто з наявності ---------- */
-function setHero() {
-  const bg = $("#hero-bg"), dots = $("#hero-dots");
-  if (!bg) return;
-  const list = cars.filter((c) => c.photos.length).slice(0, 5).map((c) => photo(c.photos[0]));
-  if (!list.length) return;
-  bg.innerHTML = list.map((u) => `<div class="sl" style="background-image:url('${esc(u)}')"></div>`).join("");
-  const sl = [...bg.children];
-  if (dots && list.length > 1) dots.innerHTML = list.map(() => "<i></i>").join("");
-  let i = -1;
-  const show = () => {
-    i = (i + 1) % sl.length;
-    sl.forEach((x, k) => x.classList.toggle("on", k === i));
-    if (dots) [...dots.children].forEach((x, k) => { x.classList.remove("on"); if (k === i) { void x.offsetWidth; x.classList.add("on"); } });
-  };
-  const first = new Image();
-  first.onload = first.onerror = () => { show(); if (sl.length > 1 && !reduced) setInterval(show, 6000); };
-  first.src = list[0];
+/* ---------- Перший екран: відео на весь екран (assets/hero-videos.js) з плитками-перемикачами внизу.
+   Поки відео не додано — так само гортаються фото авто з наявності. ---------- */
+function ytId(u) {
+  const m = String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m ? m[1] : (/^[\w-]{11}$/.test(u || "") ? u : "");
 }
-function setHeroVideo() {
-  const v = $("#hero-video");
-  if (!v || reduced) return;
-  v.addEventListener("canplay", () => { v.classList.add("on"); const d = $("#hero-dots"); if (d) d.hidden = true; v.play().catch(() => {}); }, { once: true });
-  v.addEventListener("error", () => v.remove(), { once: true });
-  v.src = "assets/hero.mp4";
-  v.load();
+function heroSlides() {
+  const vids = (window.HERO_VIDEOS || []).map((v) => {
+    const id = ytId(v.youtube);
+    if (v.mp4) return { kind: "mp4", src: v.mp4, poster: v.poster || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""), title: v.title || "", heading: v.heading, text: v.text, yt: id, full: v.full };
+    if (id) return { kind: "yt", src: id, poster: v.poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, title: v.title || "", heading: v.heading, text: v.text, yt: id, full: v.full };
+    return null;
+  }).filter(Boolean);
+  if (vids.length) return vids;
+  return cars.filter((c) => c.photos.length).slice(0, 6).map((c) => ({ kind: "photo", src: photo(c.photos[0]), poster: photo(c.photos[0]), title: c.title, car: c.id }));
+}
+let heroIdx = -1, heroTimer = null, heroSl = [], heroDef = null, heroPaused = false, heroLeft = 0;
+function setHero() {
+  const bg = $("#hero-bg"), reel = $("#hero-reel"), row = $("#reel-row");
+  if (!bg || heroSl.length) return;
+  heroSl = heroSlides();
+  if (!heroSl.length) return;
+  if (heroSl.length > 1) {
+    row.innerHTML = heroSl.map((s, k) => `<button class="reel-t${s.kind === "photo" ? "" : " vid"}" type="button" role="tab" data-k="${k}" aria-label="${esc(s.title || "Відео " + (k + 1))}">
+      <img src="${esc(s.poster)}" alt="" loading="lazy"><span class="reel-ttl">${esc(s.title)}</span><span class="reel-ic"><svg class="ic-play"><use href="#i-play"/></svg><svg class="ic-pause"><use href="#i-pause"/></svg></span><i class="reel-bar"><b></b></i></button>`).join("");
+    reel.hidden = false;
+    row.onclick = (e) => { const t = e.target.closest(".reel-t"); if (!t) return; +t.dataset.k === heroIdx ? heroPause() : heroShow(+t.dataset.k, true); };
+  }
+  const h1 = $("#hero h1"), lead = $("#hero .hero-lead");
+  heroDef = { h: h1.innerHTML, t: lead.innerHTML };
+  const full = $("#hero-full");
+  full.onclick = () => {
+    const s = heroSl[heroIdx];
+    if (!s) return;
+    if (s.kind === "photo") { location.href = `car.html?id=${s.car}`; return; }
+    openVideo(s);
+  };
+  heroShow(0);
+}
+function heroShow(k, user) {
+  const bg = $("#hero-bg"), s = heroSl[k];
+  if (!s || (k === heroIdx && !user)) return;
+  heroIdx = k; heroPaused = false;
+  clearTimeout(heroTimer);
+  $("#hero").classList.remove("paused");
+  // заголовок і текст — свої для кожного відео (heading / text у hero-videos.js)
+  const h1 = $("#hero h1"), lead = $("#hero .hero-lead");
+  const nh = s.heading ? esc(s.heading).replace(/\n/g, "<br>") : heroDef.h, nt = s.text ? esc(s.text) : heroDef.t;
+  if (h1.innerHTML !== nh || lead.innerHTML !== nt) {
+    const box = $("#hero .hero-in");
+    box.classList.add("swap");
+    setTimeout(() => { h1.innerHTML = nh; lead.innerHTML = nt; box.classList.remove("swap"); }, reduced ? 0 : 350);
+  }
+  let layer;
+  if (s.kind === "mp4") {
+    layer = document.createElement("video");
+    Object.assign(layer, { muted: true, playsInline: true, autoplay: true, preload: "auto", poster: s.poster || "" });
+    layer.setAttribute("muted", ""); layer.setAttribute("playsinline", "");
+    layer.src = s.src;
+    layer.addEventListener("loadeddata", () => layer.classList.add("on"), { once: true });
+    layer.addEventListener("timeupdate", () => heroBar(layer.duration ? layer.currentTime / layer.duration : 0));
+    layer.addEventListener("ended", heroNext);
+    layer.addEventListener("error", () => { layer.classList.add("on"); heroTimer = setTimeout(heroNext, 6000); }, { once: true });
+  } else if (s.kind === "yt") {
+    layer = document.createElement("div");
+    layer.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${s.src}?enablejsapi=1&autoplay=1&mute=1&controls=0&loop=1&playlist=${s.src}&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>`;
+    layer.classList.add("yt");
+    setTimeout(() => layer.classList.add("on"), 900);  // даємо плеєру стартувати, щоб не блимав чорним
+    heroTimed(25000);
+  } else {
+    layer = document.createElement("div");
+    layer.style.backgroundImage = `url('${s.src}')`;
+    const img = new Image();
+    img.onload = img.onerror = () => layer.classList.add("on");
+    img.src = s.src;
+    heroTimed(7000);
+  }
+  layer.classList.add("sl");
+  bg.appendChild(layer);
+  if (s.kind === "mp4") layer.play().catch(() => {});
+  [...bg.children].slice(0, -1).forEach((old) => { old.classList.add("out"); setTimeout(() => old.remove(), 1400); });
+  // плитки: активна + прокрутка рядка до неї
+  const row = $("#reel-row");
+  if (row) {
+    [...row.children].forEach((t, j) => { t.classList.toggle("on", j === k); t.setAttribute("aria-selected", j === k); t.querySelector(".reel-bar b").style.width = "0"; });
+    const t = row.children[k];
+    if (t) row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }
+  const full = $("#hero-full");
+  full.hidden = false;
+  full.querySelector("span").textContent = s.kind === "photo" ? "Відкрити це авто" : "Дивитися відео повністю";
+  full.querySelector("svg").style.display = s.kind === "photo" ? "none" : "";
+}
+function heroTimed(ms, from = 0) {
+  if (heroSl.length < 2 || reduced) return;
+  const t0 = performance.now() - from * ms;
+  const tick = () => {
+    if (heroSl[heroIdx] && heroSl[heroIdx].kind !== "mp4" && !heroPaused) {
+      const p = (performance.now() - t0) / ms;
+      heroLeft = p;
+      heroBar(p);
+      if (p >= 1) return heroNext();
+      heroTimer = setTimeout(tick, 100);
+    }
+  };
+  heroTimer = setTimeout(tick, 100);
+}
+function heroBar(p) {
+  const t = $("#reel-row") && $("#reel-row").children[heroIdx];
+  if (t) t.querySelector(".reel-bar b").style.width = Math.min(100, p * 100) + "%";
+}
+function heroNext() {
+  if (heroSl.length < 2) { const v = $("#hero-bg video:last-child"); if (v) { v.currentTime = 0; v.play().catch(() => {}); } return; }
+  heroShow((heroIdx + 1) % heroSl.length);
+}
+// пауза / продовження — натиск на активну плитку
+function heroPause() {
+  const s = heroSl[heroIdx]; if (!s) return;
+  heroPaused = !heroPaused;
+  $("#hero").classList.toggle("paused", heroPaused);
+  const v = $("#hero-bg video:last-child"), f = $("#hero-bg .sl:last-child iframe");
+  if (v) heroPaused ? v.pause() : v.play().catch(() => {});
+  if (f) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: heroPaused ? "pauseVideo" : "playVideo", args: [] }), "*");
+  clearTimeout(heroTimer);
+  if (!heroPaused && s.kind !== "mp4") heroTimed(s.kind === "yt" ? 25000 : 7000, heroLeft);
+}
+// повне відео зі звуком
+function openVideo(s) {
+  const box = $("#vplay"), fr = $("#vplay-frame");
+  const yt = ytId(s.full) || s.yt;
+  if (yt) fr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(s.title)}"></iframe>`;
+  else if (s.full && /^https?:/.test(s.full) && !/\.mp4(\?|$)/.test(s.full)) { window.open(s.full, "_blank", "noopener"); return; }
+  else fr.innerHTML = `<video src="${esc(s.full || s.src)}" controls autoplay playsinline></video>`;
+  box.hidden = false;
+  document.body.style.overflow = "hidden";
+  const bgv = $("#hero-bg video:last-child"); if (bgv) bgv.pause();
+  clearTimeout(heroTimer);
+}
+function closeVideo() {
+  const box = $("#vplay");
+  if (!box || box.hidden) return;
+  box.hidden = true; $("#vplay-frame").innerHTML = "";
+  document.body.style.overflow = "";
+  const bgv = $("#hero-bg video:last-child"); if (bgv) bgv.play().catch(() => {});
+  else if (heroSl[heroIdx] && !heroPaused) heroTimed(heroSl[heroIdx].kind === "yt" ? 25000 : 7000, heroLeft);
+}
+if ($("#vplay")) {
+  $("#vplay-close").onclick = closeVideo;
+  $("#vplay").addEventListener("click", (e) => { if (e.target.id === "vplay") closeVideo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVideo(); });
 }
 
 /* ---------- Обери свій автомобіль: марки з наявності ---------- */
@@ -441,7 +566,6 @@ $("#burger").onclick = () => {
 document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); document.body.style.overflow = ""; }));
 
 /* ---------- Старт ---------- */
-if (PAGE === "home") setHeroVideo();
 loadCars().then(() => {
   const m = location.hash.match(/^#car-(\d+)$/);
   if (m) location.replace(`car.html?id=${m[1]}`);
