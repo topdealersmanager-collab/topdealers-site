@@ -963,3 +963,12 @@ main > .sec.first { padding-top: 34px; }
 .car:hover { box-shadow: 0 22px 46px -26px rgba(0, 0, 0, .9); }
 @media (hover: none) { .car-ph img, .car-ph .trk img { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .car:hover .car-ph img, .car:hover .car-ph .trk img { transform: none; } }
+
+/* ---------- Каталог: інструменти й «Вигляд» в одному рядку ---------- */
+.cars-page { padding-top: 18px; }
+.cars-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin: 0 0 18px; }
+.cb-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.cars-bar #tdx-tools, .cars-bar #tdx-saved { margin: 0 !important; }
+.cars-bar .tdx-tools, .cars-bar .tdx-saved { margin: 0; }
+.cars-bar .viewtoggle { margin: 0 0 0 auto; }
+#sold-line { margin-top: 14px !important; }

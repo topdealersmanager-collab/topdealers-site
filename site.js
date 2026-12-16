@@ -707,7 +707,14 @@ window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) ga
   t.innerHTML = `<span>Вигляд</span>
     <button type="button" data-v="big" aria-label="Великі фото" title="Великі фото"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M3 19h18"/></svg></button>
     <button type="button" data-v="grid" aria-label="Плиткою" title="Плиткою"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>`;
-  box.parentNode.insertBefore(t, box);
+  if (PAGE === "cars") {
+    // каталог на комп'ютері: «Підбери / Свайп / Зберегти пошук» і «Вигляд» — в одному рядку, без зайвих відступів
+    const bar = document.createElement("div"); bar.className = "cars-bar";
+    const left = document.createElement("div"); left.className = "cb-left";
+    ["#tdx-tools", "#tdx-saved"].forEach((id) => { const el = $(id); if (el) left.appendChild(el); });
+    bar.append(left, t);
+    box.parentNode.insertBefore(bar, box);
+  } else box.parentNode.insertBefore(t, box);
   const apply = () => {
     box.classList.toggle("compact", v === "grid");
     t.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
