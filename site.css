@@ -440,3 +440,17 @@ h2 { background: linear-gradient(180deg, #F4F1EA 30%, #C9C2B2 100%); -webkit-bac
 #tdx-tools { margin: -14px 0 22px; }
 #tdx-saved { margin: -6px 0 18px; }
 .sheet-body .tdx-fc { margin: 16px 0 6px; }
+
+/* Картка авто: менше кнопок — дві головні дії, решта тихими посиланнями; комплектація згорнута */
+.sheet-cta { margin-top: 22px; }
+.sheet-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: 14px; }
+.sheet-links a, .sheet-links button { color: var(--concrete); background: none; border: 0; padding: 4px 0; font: inherit; cursor: pointer; text-decoration: none; border-bottom: 1px solid rgba(143, 147, 155, .35); transition: color .2s, border-color .2s; }
+.sheet-links a:hover, .sheet-links button:hover { color: var(--gold2); border-color: var(--gold); }
+.sheet-body .desc { margin-top: 22px; }
+.eq-h { margin: 26px 0 0; font-family: var(--display); font-weight: 700; font-size: 17px; }
+.equip { margin-top: 12px; }
+.eq-more { margin-top: 12px; background: none; border: 0; padding: 4px 0; color: var(--gold2); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.eq-more:hover { color: var(--gold); }
+@media (max-width: 620px) { .sheet-cta { grid-template-columns: 1fr; } }
+.specs .vin { grid-column: span 2; min-width: 0; }
+.specs .vin b { font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; }

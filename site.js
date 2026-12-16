@@ -247,22 +247,27 @@ function openCar(c) {
   const specs = [["Рік", c.year], ["Пробіг", c.mileage], ["Двигун", c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : ""))], ["Привід", c.drive], ["Походження", c.origin_label], ["VIN", c.vin]]
     .filter((x) => x[1]);
   const text = `Вітаю! Цікавить ${c.year ? c.year + " " : ""}${c.title}${c.price ? ", " + price(c.price) : ""}. Чи актуально?`;
+  const EQ = 8, eq = c.equipment || [];
+  const links = [
+    [`${CATALOG_TG}car_${c.id}`, "Каталог у Telegram"],
+    c.autoria_url && [c.autoria_url, "AUTO.RIA"],
+    c.damage_url && [c.damage_url, "Історія з аукціону"],
+  ].filter(Boolean);
   $("#sheet-body").innerHTML = `
     <h3 id="sheet-title">${esc(c.year ? c.year + " " : "")}${esc(c.title)}</h3>
     <div class="price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
     ${uah(c.price) ? `<div class="car-u">${uah(c.price)} за курсом НБУ</div>` : ""}
-    ${window.TDX ? TDX.forecastHtml(c) : ""}
-    <div class="specs">${specs.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
-    ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
-    ${c.equipment.length ? `<ul class="equip">${c.equipment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="specs">${specs.map(([k, v]) => `<div${k === "VIN" ? ' class="vin"' : ""}><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
     <div class="sheet-cta">
       <a class="btn tg" href="https://t.me/${MANAGER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Написати менеджеру</a>
       <a class="btn ghost" href="tel:+380933306006">Подзвонити</a>
-      <a class="btn ghost" href="${CATALOG_TG}car_${c.id}" target="_blank" rel="noopener">Відкрити в каталозі</a>
-      ${c.autoria_url ? `<a class="btn ghost" href="${esc(c.autoria_url)}" target="_blank" rel="noopener">AUTO.RIA</a>` : ""}
-      ${c.damage_url ? `<a class="btn ghost" href="${esc(c.damage_url)}" target="_blank" rel="noopener">Історія з аукціону</a>` : ""}
-      ${window.TDX && TDX.shareOn() ? '<button class="btn ghost" type="button" data-share>Поділитися</button>' : ""}
     </div>
+    <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}
+      ${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div>
+    ${window.TDX ? TDX.forecastHtml(c) : ""}
+    ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
+    ${eq.length ? `<h4 class="eq-h">Комплектація</h4><ul class="equip">${eq.map((x, i) => `<li${i >= EQ ? " hidden" : ""}>${esc(x)}</li>`).join("")}</ul>
+      ${eq.length > EQ ? `<button class="eq-more" type="button">Показати всю комплектацію (${eq.length})</button>` : ""}` : ""}
     <div class="upsell">
       <h4>Разом із цим авто</h4>
       <button type="button" class="up" data-up="call"><b>Записатися на огляд</b><span>Покажемо авто в салоні на Чорновола, 14</span></button>
@@ -273,6 +278,8 @@ function openCar(c) {
   const carName = `${c.year ? c.year + " " : ""}${c.title}`;
   $("#sheet-body").querySelector(".btn.tg").addEventListener("click", () => track(c.id, "site_write"));
   $("#sheet-body").querySelector('a[href^="tel:"]').addEventListener("click", () => track(c.id, "site_call"));
+  const eqm = $("#sheet-body").querySelector(".eq-more");
+  if (eqm) eqm.onclick = () => { $("#sheet-body").querySelectorAll(".equip li[hidden]").forEach((li) => li.hidden = false); eqm.remove(); };
   const shb = $("#sheet-body").querySelector("[data-share]");
   if (shb) shb.onclick = () => { track(c.id, "site_share"); TDX.share(c); };
   $("#sheet-body").querySelectorAll("[data-up]").forEach((b) => b.onclick = () => {
