@@ -134,8 +134,21 @@ if (PAGE === "home") {
   (function parts() {
     const box = $("#hero-car"); if (!box || !D.parts) return;
     const W = 832, H = 466;
-    const shape = (p, i) => p.c ? `<ellipse class="pt" data-i="${i}" cx="${p.c[0]}" cy="${p.c[1]}" rx="${p.c[2]}" ry="${p.c[3]}"/>` : `<polygon class="pt" data-i="${i}" points="${p.poly.map((x) => x.join(",")).join(" ")}"/>`;
-    box.querySelector("#spots").outerHTML = `<svg class="parts" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${D.parts.map(shape).join("")}</svg>
+    /* плавний замкнений контур (Catmull-Rom → Безьє); sharp — прямі лінії з кутами */
+    const smooth = (pts) => { const n = pts.length, P = (k) => pts[(k + n) % n], t = 6; let d = `M${P(0)}`;
+      for (let k = 0; k < n; k++) { const p0 = P(k - 1), p1 = P(k), p2 = P(k + 1), p3 = P(k + 2);
+        d += `C${(p1[0] + (p2[0] - p0[0]) / t).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / t).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / t).toFixed(1)} ${p2}`; }
+      return d + "Z"; };
+    const dOf = (p) => p.c ? `M${p.c[0] - p.c[2]},${p.c[1]}a${p.c[2]},${p.c[3]} 0 1,0 ${p.c[2] * 2},0a${p.c[2]},${p.c[3]} 0 1,0 ${-p.c[2] * 2},0Z`
+      : p.sharp ? "M" + p.poly.map((x) => x.join(",")).join("L") + "Z" : smooth(p.poly);
+    const paths = D.parts.map(dOf);
+    box.querySelector("#spots").outerHTML = `<svg class="parts" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><mask id="p-hole"><rect width="${W}" height="${H}" fill="#fff"/><path id="p-hole-p" d="" fill="#000"/></mask>
+        <linearGradient id="p-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+      <rect class="p-dim" width="${W}" height="${H}" mask="url(#p-hole)"/>
+      ${paths.map((d, i) => `<path class="pt" data-i="${i}" d="${d}"/>`).join("")}
+      <path class="p-glow" id="p-glow" d=""/><path class="p-edge" id="p-edge" d="" pathLength="1"/>
+    </svg>
       <span class="p-dot" id="p-dot"></span><span class="p-ln" id="p-ln"></span>
       <a class="p-lbl" id="p-lbl" href="#"><span class="p-ico" id="p-ico"></span><span class="p-tx"><b id="p-t"></b><span id="p-s"></span></span></a>`;
     const lbl = $("#p-lbl"), dot = $("#p-dot"), ln = $("#p-ln");
@@ -144,6 +157,7 @@ if (PAGE === "home") {
       if (i === cur) return; cur = i;
       const p = D.parts[i], x = p.dot[0] / W * 100, y = p.dot[1] / H * 100, up = p.dot[1] < 205, right = x > 58;
       $$(".pt", box).forEach((el) => el.classList.toggle("on", +el.dataset.i === i));
+      ["#p-hole-p", "#p-glow", "#p-edge"].forEach((s) => $(s).setAttribute("d", paths[i]));
       box.classList.remove("anim"); void box.offsetWidth; box.classList.add("anim");
       dot.style.left = ln.style.left = x + "%"; dot.style.top = y + "%";
       const g = innerWidth <= 640 ? "-26px" : "-30px";
@@ -169,6 +183,7 @@ if (PAGE === "home") {
       });
     });
     box.querySelector(".parts").addEventListener("mouseleave", () => { hover = false; loop(); });
+    box.addEventListener("mouseenter", () => box.classList.add("hov")); box.addEventListener("mouseleave", () => box.classList.remove("hov"));
     lbl.addEventListener("mouseenter", () => hover = true); lbl.addEventListener("mouseleave", () => { hover = false; });
     setTimeout(() => { show(0); loop(); }, 900);
   })();

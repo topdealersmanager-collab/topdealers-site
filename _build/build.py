@@ -39,7 +39,7 @@ for fn in sorted(os.listdir(os.path.join(B, "pages"))):
     print("built", fn)
 
 # --- Окремий сайт детейлінгу: _build/detailing/{_head,_tail}.html + *.body.html → detailing/*.html
-DV = "2"
+DV = "4"
 DB = os.path.join(B, "detailing")
 dhead = open(os.path.join(DB, "_head.html"), encoding="utf-8").read().replace("<!--ICONS-->", part("icons.html"))
 dtail = open(os.path.join(DB, "_tail.html"), encoding="utf-8").read()
