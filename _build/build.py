@@ -1,7 +1,7 @@
 """Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
 Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
 import json, os, re
-V = "22"
+V = "23"
 B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
 part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
 HEAD = """<!DOCTYPE html>

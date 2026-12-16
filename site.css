@@ -1057,3 +1057,17 @@ main > .sec.first { padding-top: 34px; }
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 88%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 18%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 88%, transparent 100%); }
 }
+
+/* ---------- Замовити авто: 6 переваг і аукціони ---------- */
+.why.why6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.why6 .why-c .mid { display: block; margin-top: 22px; font: 800 19px/1.25 var(--head); }
+.why6 .why-c p { font-size: 14.5px; }
+.auc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.auc-c { padding: 24px 26px 26px; border-radius: var(--r); background: var(--card); border: 1px solid #222227; transition: border-color .25s; }
+.auc-c:hover { border-color: rgba(225, 6, 0, .5); }
+.auc-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auc-h b { font: 800 21px/1.2 var(--head); }
+.auc-h span { flex: none; padding: 4px 11px; border-radius: 999px; border: 1px solid #2f2f35; color: var(--mut); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.auc-c p { margin-top: 14px; color: #C3C3C9; font-size: 14.5px; }
+@media (max-width: 980px) { .why.why6, .auc { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .why.why6, .auc { grid-template-columns: 1fr; } .why6 .why-c .mid { margin-top: 0; } }
