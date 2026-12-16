@@ -909,7 +909,7 @@ function enhanceSelect(sel) {
   const sync = () => {
     const o = sel.options[sel.selectedIndex];
     btn.querySelector(".dd-val").textContent = o ? o.textContent : "";
-    btn.classList.toggle("set", !!sel.value);
+    btn.classList.toggle("set", !!sel.value && !(sel.id === "sort" && sel.value === "new"));  // сортування за замовчуванням — неяскраве, як інші поля
     btn.disabled = sel.disabled; wrap.classList.toggle("off", sel.disabled);
   };
   wrap._sync = sync;
