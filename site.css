@@ -56,9 +56,9 @@ p { margin: 0; }
 .burger { display: none; margin-left: auto; width: 44px; height: 44px; border: 0; background: transparent; padding: 12px 10px; cursor: pointer; }
 .burger span { display: block; height: 2px; background: var(--light); margin: 6px 0; border-radius: 2px; }
 
-/* ---------- Перший екран: авто дрифтує під LED-стелею, поки гортаєш ---------- */
-.hero { position: relative; height: 190vh; }
-.hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; display: grid;
+/* ---------- Перший екран: авто плавно заїжджає під LED-стелю, по кузову проходить відблиск ---------- */
+.hero { position: relative; }
+.hero-stage { position: relative; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; display: grid;
   background: radial-gradient(60% 40% at 62% 78%, rgba(241, 227, 196, .07), transparent 70%), radial-gradient(120% 70% at 50% 18%, #2A2D33 0%, var(--asphalt) 62%); }
 .ceiling { position: absolute; inset: -2% -12% auto; height: 50%; perspective: 1100px; z-index: -3; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 78%); mask-image: linear-gradient(to bottom, #000 30%, transparent 78%); }
@@ -68,19 +68,32 @@ p { margin: 0; }
 .hero-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, rgba(22, 23, 26, .85) 0%, rgba(22, 23, 26, .4) 36%, rgba(22, 23, 26, 0) 58%),
               linear-gradient(0deg, var(--asphalt) 0%, rgba(22, 23, 26, 0) 22%); }
-.smoke { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.hero-car { position: absolute; right: -10vw; top: 20%; width: min(1180px, 74vw); aspect-ratio: 16 / 9; z-index: -2; transform-origin: 62% 72%; will-change: transform;
-  filter: drop-shadow(0 0 1px rgba(241, 227, 196, .45)) drop-shadow(0 0 26px rgba(241, 227, 196, .10)); }
-.hero-car img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease .5s;
-  -webkit-mask-image: url(assets/hero-mask.webp); mask-image: url(assets/hero-mask.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.hero-car { position: absolute; right: -8vw; top: 20%; width: min(1180px, 74vw); aspect-ratio: 16 / 9; z-index: -2; will-change: transform, translate;
+  opacity: 0; filter: blur(8px); translate: 16vw 0; transform: translate3d(0, var(--py, 0px), 0) scale(var(--s, 1)); }
+.hero.car-in .hero-car { animation: carIn 2.6s cubic-bezier(.16, 1, .3, 1) .45s forwards; }
+@keyframes carIn { 0% { opacity: 0; filter: blur(8px); translate: 16vw 0; } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; filter: blur(0); translate: 0 0; } }
+.hero-car img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: url(assets/hero-mask.webp); mask-image: url(assets/hero-mask.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: drop-shadow(0 0 1px rgba(241, 227, 196, .45)); }
 .hero-car.plain img { -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 62%, transparent 100%); }
-.hero.car-in .hero-car img { opacity: 1; }
+/* відблиск LED-стелі пробігає по кузову: смуга світла в масці авто */
+.car-sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 222, .0) 42%, rgba(255, 244, 222, .55) 50%, rgba(255, 244, 222, 0) 58%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+  -webkit-mask-image: url(assets/hero-mask.webp); mask-image: url(assets/hero-mask.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.hero.car-in .car-sheen { animation: sheen 2.2s ease-in-out 2.6s forwards, sheen 2.4s ease-in-out 11s infinite; }
+@keyframes sheen { 0% { opacity: 0; background-position: 130% 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
+.hero-car.plain .car-sheen, .hero-car.plain .car-refl { display: none; }
+/* відображення на підлозі студії */
+.car-refl { position: absolute; left: 0; right: 0; top: 100%; height: 100%; transform: translateY(-21%) scaleY(-1); opacity: .16; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 42%); mask-image: linear-gradient(to top, #000 0%, transparent 42%); }
+.car-refl img { filter: blur(2px) !important; }
 .car-shadow { position: absolute; left: 13%; right: 15%; bottom: 13%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .8), transparent); filter: blur(8px); }
 .hero-text { position: relative; z-index: 2; align-self: end; padding: 0 var(--pad) clamp(56px, 9vh, 96px); max-width: var(--wrap); width: 100%; margin: 0 auto; will-change: opacity, transform; }
-.hero-text h1 { font-size: clamp(36px, 6.4vw, 92px); font-weight: 900; line-height: .98; max-width: 13ch; text-shadow: 0 4px 40px rgba(0, 0, 0, .55); }
+.hero-text h1 { font-size: clamp(34px, 5vw, 74px); font-weight: 900; line-height: 1.02; max-width: 12ch; text-shadow: 0 4px 40px rgba(0, 0, 0, .55); }
 .hero-text p { margin-top: 22px; max-width: 52ch; color: #D8DCE1; font-size: clamp(16px, 1.6vw, 19px); text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-@media (prefers-reduced-motion: reduce) { .hero { height: auto; } .hero-stage { position: relative; } }
+@media (prefers-reduced-motion: reduce) { .hero-car, .hero.car-in .hero-car { animation: none; translate: 0 0; opacity: 1; filter: none; } .car-sheen { display: none; } }
 
 /* ---------- Розділи ---------- */
 main > section:not(.hero) { max-width: var(--wrap); margin: 0 auto; padding: clamp(70px, 11vw, 130px) var(--pad) 0; }
@@ -348,8 +361,9 @@ main > section:not(.hero) { max-width: var(--wrap); margin: 0 auto; padding: cla
 
   .tools { grid-template-columns: 1fr 1fr; } .tools input { grid-column: 1 / -1; }
   body { font-size: 16px; }
-  .hero { height: 160vh; }
-  .hero-car { top: 11%; width: 118vw; right: -10vw; }
+  .hero-stage { height: auto; min-height: 0; }
+  .hero-car { top: 62px; width: 118vw; right: -10vw; }
+  .hero-text { padding-top: calc(62px + 60vw); padding-bottom: 44px; }
   .equip { columns: 1; }
   .hero-cta .btn { width: 100%; }
   .foot { flex-direction: column; align-items: flex-start; }
@@ -454,3 +468,14 @@ h2 { background: linear-gradient(180deg, #F4F1EA 30%, #C9C2B2 100%); -webkit-bac
 @media (max-width: 620px) { .sheet-cta { grid-template-columns: 1fr; } }
 .specs .vin { grid-column: span 2; min-width: 0; }
 .specs .vin b { font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; }
+.hero-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 26px; font-size: 15px; color: #C9C6BF; }
+.hero-facts .hero-sold { margin: 0 !important; }
+.hero-facts .rate b { font-family: var(--num); color: var(--gold2); font-size: 1.25em; margin-right: 4px; }
+
+/* Опис авто: легко читати — короткі абзаци, повітря, перший абзац виділений */
+.sheet-body .desc { margin-top: 24px; max-width: 64ch; white-space: normal; color: #C9CDD3; font-size: 16px; line-height: 1.7; position: relative; }
+.sheet-body .desc p { margin: 0 0 12px; }
+.sheet-body .desc .lead { color: var(--light); font-size: 18px; font-weight: 600; line-height: 1.45; }
+.sheet-body .desc.cut { max-height: 13.5em; overflow: hidden; }
+.sheet-body .desc.cut::after { content: ""; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(transparent, var(--graphite)); }
+.desc-more { background: none; border: 0; padding: 4px 0; color: var(--gold2); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }

@@ -85,7 +85,7 @@ const HERO_PHOTO = API + "/media/3a23bed1a2fb456db0266189e5300578.jpg";  // Pana
 function setHero() {
   const img = $("#hero-img");
   if (!img || img.src) return;
-  img.onload = () => $("#hero").classList.add("car-in");
+  img.onload = () => { const r = $("#hero-refl"); if (r && !$("#hero-car").classList.contains("plain")) r.src = img.src; $("#hero").classList.add("car-in"); };
   img.onerror = () => {  // авто прибрали з бази — показуємо перше фото з наявності без вирізання
     const c = cars.find((x) => x.photos.length);
     if (!c) { img.dataset.err = "1"; return; }
@@ -94,78 +94,21 @@ function setHero() {
   img.src = HERO_PHOTO;
 }
 
-/* ---------- Дрифт: авто ковзає під LED-стелею, поки гортаєш перший екран ---------- */
-function setupDrift() {
-  const hero = $("#hero"), car = $("#hero-car"), txt = $("#hero-text"), cv = $("#smoke");
+/* ---------- Легкий паралакс: авто трохи відпливає й збільшується, текст тане, поки гортаєш перший екран ---------- */
+function setupParallax() {
+  const hero = $("#hero"), car = $("#hero-car"), txt = $("#hero-text");
   if (!hero || !car || reduced) return;
-  const ctx = cv.getContext("2d");
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const size = () => { cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); window.addEventListener("resize", size);
-  // точки під колесами (у відсотках кадру фото Panamera)
-  const wheels = [[0.80, 0.70], [0.56, 0.80]].map(([x, y]) => {
-    const s = document.createElement("i"); s.style.cssText = `position:absolute;left:${x * 100}%;top:${y * 100}%;width:1px;height:1px`; car.appendChild(s); return s; });
-  const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  const prog = () => { const span = hero.offsetHeight - window.innerHeight; return span > 0 ? Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / span)) : 0; };
-  let parts = [], marks = [], target = prog(), cur = target, running = false, prevW = null;
-  function apply(p) {
-    const mob = window.innerWidth < 700, e = sm(0, 1, p);
-    const x = -(mob ? 34 : 36) * e, y = (mob ? 3 : 5) * e;
-    const rot = -7 * Math.sin(Math.PI * Math.min(1, p * 1.15)) + 2 * sm(0.7, 1, p);
-    car.style.transform = `translate(${x}vw, ${y}vh) rotate(${rot}deg) scale(${1 + 0.05 * e})`;
-    txt.style.opacity = String(1 - sm(0.02, 0.28, p));
-    txt.style.transform = `translateY(${-50 * sm(0, 0.28, p)}px)`;
-  }
-  const wheelPos = () => { const o = cv.getBoundingClientRect(); return wheels.map((w) => { const r = w.getBoundingClientRect(); return [r.left - o.left, r.top - o.top]; }); };
-  function emit(from, to, speed) {
-    // дим і сліди вздовж усього шляху коліс — щоб між «кроками» прокрутки не було розривів
-    const steps = Math.max(1, Math.round(Math.hypot(to[0][0] - from[0][0], to[0][1] - from[0][1]) / 6));
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps;
-      to.forEach((w, k) => {
-        const x = from[k][0] + (w[0] - from[k][0]) * t, y = from[k][1] + (w[1] - from[k][1]) * t;
-        marks.push({ x, y, a: k ? 0.16 : 0.28, k });
-        if (Math.random() < (k ? 0.35 : 0.9) * Math.min(1, speed)) parts.push({ x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 10,
-          vx: 0.5 + Math.random() * 1.6, vy: -0.25 - Math.random() * 0.6, r: 16 + Math.random() * 18, a: 0.15 + Math.random() * 0.1 });
-      });
-    }
-    if (parts.length > 700) parts.splice(0, parts.length - 700);
-    if (marks.length > 900) marks.splice(0, marks.length - 900);
-  }
-  function draw() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.lineCap = "round"; ctx.lineWidth = 8;
-    for (let k = 0; k < 2; k++) {  // сліди шин
-      const m = marks.filter((x) => x.k === k);
-      for (let i = 1; i < m.length; i++) {
-        if (Math.hypot(m[i].x - m[i - 1].x, m[i].y - m[i - 1].y) > 40) continue;
-        ctx.strokeStyle = `rgba(4,5,7,${m[i].a})`;
-        ctx.beginPath(); ctx.moveTo(m[i - 1].x, m[i - 1].y); ctx.lineTo(m[i].x, m[i].y); ctx.stroke();
-      }
-    }
-    for (const s of parts) {  // дим
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
-      g.addColorStop(0, `rgba(222,228,235,${s.a})`); g.addColorStop(1, "rgba(222,228,235,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  function frame() {
-    target = prog();
-    const d = target - cur;
-    cur += Math.abs(d) < 0.0005 ? d : d * 0.12;  // плавно доганяємо прокрутку
-    apply(cur);
-    const w = wheelPos();
-    if (prevW && d > 0.0005 && cur > 0.01 && cur < 0.98) emit(prevW, w, d * 40);
-    prevW = w;
-    parts.forEach((s) => { s.x += s.vx; s.y += s.vy; s.r *= 1.022; s.a *= 0.968; });
-    parts = parts.filter((s) => s.a > 0.006);
-    marks.forEach((m) => { m.a *= 0.994; }); marks = marks.filter((m) => m.a > 0.015);
-    draw();
-    if (parts.length || Math.abs(target - cur) > 0.0005) requestAnimationFrame(frame); else running = false;
-  }
-  const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
-  window.addEventListener("scroll", kick, { passive: true });
-  apply(cur);
+  let raf = 0;
+  const apply = () => {
+    raf = 0;
+    const h = hero.offsetHeight || 1, y = Math.min(h, Math.max(0, window.scrollY)), p = y / h;
+    car.style.setProperty("--py", (y * 0.22).toFixed(1) + "px");
+    car.style.setProperty("--s", (1 + p * 0.06).toFixed(3));
+    txt.style.opacity = String(Math.max(0, 1 - p * 1.6));
+    txt.style.transform = `translateY(${(-y * 0.12).toFixed(1)}px)`;
+  };
+  window.addEventListener("scroll", () => { if (!raf && window.scrollY < (hero.offsetHeight || 0) + 50) raf = requestAnimationFrame(apply); }, { passive: true });
+  apply();
 }
 
 const st = { q: "", brand: "", sort: "new" };
@@ -228,6 +171,22 @@ function setupExtras(d) {
     apply: (x) => { st.q = x.q || ""; st.brand = x.brand || ""; $("#q").value = st.q; $("#brand").value = st.brand; renderCars(); } });
 }
 
+/* ---------- Опис авто: абзаци по 1–2 речення, перший — головна думка; довгий згорнутий ---------- */
+function descHtml(text) {
+  if (!text) return "";
+  const clean = String(text).replace(/\s+-\s+|(\S)-\s+/g, (m, a) => (a ? a + " — " : " — ")).replace(/\s+([.,!?])/g, "$1").trim();
+  const paras = [];
+  clean.split(/\n+/).map((x) => x.trim()).filter(Boolean).forEach((p) => {
+    const sent = p.match(/[^.!?]+[.!?]+["»)]*\s*|[^.!?]+$/g) || [p];
+    let cur = "";
+    sent.forEach((x) => { if ((cur + x).length > 170 && cur) { paras.push(cur.trim()); cur = ""; } cur += x; });
+    if (cur.trim()) paras.push(cur.trim());
+  });
+  const long = clean.length > 420;
+  return `<div class="desc${long ? " cut" : ""}">${paras.map((p, i) => `<p${i ? "" : ' class="lead"'}>${esc(p)}</p>`).join("")}</div>
+    ${long ? '<button class="desc-more" type="button">Читати повністю</button>' : ""}`;
+}
+
 /* ---------- Статистика для звітів власникам: відкриття авто й контакти з сайту ---------- */
 function track(carId, type) {
   try { fetch(`${API}/api/public/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ car_id: carId, type }), keepalive: true }); } catch (e) {}
@@ -265,7 +224,7 @@ function openCar(c) {
     <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}
       ${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div>
     ${window.TDX ? TDX.forecastHtml(c) : ""}
-    ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
+    ${descHtml(c.description)}
     ${eq.length ? `<h4 class="eq-h">Комплектація</h4><ul class="equip">${eq.map((x, i) => `<li${i >= EQ ? " hidden" : ""}>${esc(x)}</li>`).join("")}</ul>
       ${eq.length > EQ ? `<button class="eq-more" type="button">Показати всю комплектацію (${eq.length})</button>` : ""}` : ""}
     <div class="upsell">
@@ -278,6 +237,8 @@ function openCar(c) {
   const carName = `${c.year ? c.year + " " : ""}${c.title}`;
   $("#sheet-body").querySelector(".btn.tg").addEventListener("click", () => track(c.id, "site_write"));
   $("#sheet-body").querySelector('a[href^="tel:"]').addEventListener("click", () => track(c.id, "site_call"));
+  const dm = $("#sheet-body").querySelector(".desc-more");
+  if (dm) dm.onclick = () => { $("#sheet-body").querySelector(".desc").classList.remove("cut"); dm.remove(); };
   const eqm = $("#sheet-body").querySelector(".eq-more");
   if (eqm) eqm.onclick = () => { $("#sheet-body").querySelectorAll(".equip li[hidden]").forEach((li) => li.hidden = false); eqm.remove(); };
   const shb = $("#sheet-body").querySelector("[data-share]");
@@ -450,7 +411,7 @@ $("#burger").onclick = () => {
 document.querySelectorAll(".top-nav a").forEach((a) => a.addEventListener("click", () => { bar.classList.remove("open"); $("#burger").setAttribute("aria-expanded", false); document.body.style.overflow = ""; }));
 
 /* ---------- Старт ---------- */
-if ($("#hexes")) { lightsOn(buildCeiling()); setHero(); setupDrift(); }
+if ($("#hexes")) { lightsOn(buildCeiling()); setHero(); setupParallax(); }
 loadCars().then(() => {
   const m = location.hash.match(/^#car-(\d+)$/);
   if (m) openCar(cars.find((c) => c.id === +m[1]));
