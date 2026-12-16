@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="site.css?v=13">
 </head>
 <body data-page="cars">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -95,6 +95,8 @@
         <option value="year">Новіші за роком</option>
         <option value="km">Менший пробіг</option>
       </select></div>
+      <div class="f-slide" id="f-slide" hidden><div class="fs-top"><span>Бюджет</span><b id="fs-val"></b></div>
+        <div class="fs-range"><i class="fs-track"></i><i class="fs-fill" id="fs-fill"></i><input type="range" id="fs-min" aria-label="Мінімальна ціна"><input type="range" id="fs-max" aria-label="Максимальна ціна"></div></div>
       <div class="f-act"><button class="f-reset" type="button" id="f-reset">Скинути ✕</button><button class="btn sm" type="button" id="f-show">Показати пропозиції</button></div>
     </div>
   </div>
@@ -196,6 +198,6 @@
 </nav>
 
 <script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>
-<script src="site.js?v=12"></script>
+<script src="site.js?v=13"></script>
 </body>
 </html>

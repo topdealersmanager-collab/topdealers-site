@@ -234,6 +234,31 @@ function setupTools() {
   const ph = { pmin: ps.length ? Math.min(...ps) : "", pmax: ps.length ? Math.max(...ps) : "", ymin: ys.length ? Math.min(...ys) : "", ymax: ys.length ? Math.max(...ys) : "" };
   Object.keys(ph).forEach((k) => { const el = $("#" + k); if (el) { el.placeholder = ph[k]; el.oninput = () => { st[k] = +el.value.replace(/\D/g, "") || 0; renderCars(); }; } });
   $("#q").oninput = () => { st.q = $("#q").value.trim().toLowerCase(); renderCars(); };
+  // повзунок вартості — синхронно з полями «від / до»
+  const fs = $("#f-slide");
+  if (fs && ps.length > 1) {
+    const lo = Math.floor(Math.min(...ps) / 500) * 500, hi = Math.ceil(Math.max(...ps) / 500) * 500;
+    const a = $("#fs-min"), b = $("#fs-max");
+    [a, b].forEach((r) => { r.min = lo; r.max = hi; r.step = 500; });
+    const money = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+    const paint = () => {
+      const x = +a.value, y = +b.value;
+      $("#fs-fill").style.left = ((x - lo) / (hi - lo)) * 100 + "%";
+      $("#fs-fill").style.right = (100 - ((y - lo) / (hi - lo)) * 100) + "%";
+      $("#fs-val").textContent = `${money(x)} — ${money(y)}`;
+    };
+    window.__fsSync = () => { a.value = st.pmin || lo; b.value = st.pmax || hi; paint(); };
+    const move = (e) => {
+      let x = +a.value, y = +b.value;
+      if (x > y) { if (e.target === a) a.value = x = y; else b.value = y = x; }
+      st.pmin = x > lo ? x : 0; st.pmax = y < hi ? y : 0;
+      $("#pmin").value = st.pmin || ""; $("#pmax").value = st.pmax || "";
+      paint(); renderCars();
+    };
+    a.oninput = move; b.oninput = move;
+    ["#pmin", "#pmax"].forEach((id) => $(id).addEventListener("input", () => window.__fsSync()));
+    fs.hidden = false; window.__fsSync();
+  }
   $("#brand").onchange = () => { st.brand = $("#brand").value; st.model = ""; models(); syncUrl(); renderCars(); };
   $("#model").onchange = () => { st.model = $("#model").value; syncUrl(); renderCars(); };
   $("#fuel").onchange = () => { st.fuel = $("#fuel").value; renderCars(); };
@@ -245,7 +270,7 @@ function setupTools() {
     Object.assign(st, { q: "", brand: "", model: "", fuel: "", drive: "", sort: "new", pmin: 0, pmax: 0, ymin: 0, ymax: 0 });
     document.querySelectorAll(".filters input").forEach((x) => x.value = "");
     document.querySelectorAll(".filters select").forEach((x) => x.value = x.id === "sort" ? "new" : "");
-    models(); syncUrl(); renderCars(); syncDD();
+    models(); syncUrl(); renderCars(); syncDD(); if (window.__fsSync) window.__fsSync();
   };
   const sh = $("#f-show");
   if (sh) sh.onclick = () => $("#cars").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
