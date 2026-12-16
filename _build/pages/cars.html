@@ -6,17 +6,21 @@
   <div class="filters" role="search">
     <div class="f-row">
       <div class="f-in"><input type="search" id="q" placeholder="Пошук за назвою або роком" aria-label="Пошук авто" autocomplete="off"></div>
-      <select id="brand" aria-label="Марка"><option value="">Усі марки</option></select>
-      <select id="sort" aria-label="Сортування">
-        <option value="new">Нові надходження</option>
-        <option value="cheap">Спершу дешевші</option>
-        <option value="expensive">Спершу дорожчі</option>
-        <option value="year">Новіші за роком</option>
-      </select>
+      <select id="brand" aria-label="Марка"><option value="">Марка</option></select>
+      <select id="model" aria-label="Модель" disabled><option value="">Модель</option></select>
+      <select id="fuel" aria-label="Двигун"><option value="">Двигун</option></select>
+      <select id="drive" aria-label="Привід"><option value="">Привід</option></select>
     </div>
     <div class="f-rng">
       <div class="rng"><h5>Вартість, $</h5><div>від <input id="pmin" inputmode="numeric" aria-label="Ціна від"> до <input id="pmax" inputmode="numeric" aria-label="Ціна до"></div></div>
       <div class="rng"><h5>Рік випуску</h5><div>від <input id="ymin" inputmode="numeric" maxlength="4" aria-label="Рік від"> до <input id="ymax" inputmode="numeric" maxlength="4" aria-label="Рік до"></div></div>
+      <div class="rng"><h5>Сортування</h5><select id="sort" aria-label="Сортування">
+        <option value="new">Нові надходження</option>
+        <option value="cheap">Спершу дешевші</option>
+        <option value="expensive">Спершу дорожчі</option>
+        <option value="year">Новіші за роком</option>
+        <option value="km">Менший пробіг</option>
+      </select></div>
       <div class="f-act"><button class="f-reset" type="button" id="f-reset">Скинути ✕</button><button class="btn sm" type="button" id="f-show">Показати пропозиції</button></div>
     </div>
   </div>
