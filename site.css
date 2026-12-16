@@ -955,3 +955,11 @@ main > .sec.first { padding-top: 34px; }
   .f-rng { grid-template-columns: 1fr !important; }
   .f-slide { padding-right: 4px; }
 }
+
+/* ---------- Картки авто: без появи під час гортання; при наведенні фото «проявляється» й ледь збільшується ---------- */
+.cars .car, .cars .car.in { opacity: 1 !important; transform: none !important; transition: border-color .3s, box-shadow .35s; }
+.car-ph img, .car-ph .trk img { filter: brightness(.84) saturate(.92); transition: opacity .6s, filter .45s var(--ease), transform .7s var(--ease); }
+.car:hover .car-ph img, .car:hover .car-ph .trk img { filter: none; transform: scale(1.03); }
+.car:hover { box-shadow: 0 22px 46px -26px rgba(0, 0, 0, .9); }
+@media (hover: none) { .car-ph img, .car-ph .trk img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .car:hover .car-ph img, .car:hover .car-ph .trk img { transform: none; } }
