@@ -899,3 +899,23 @@ main > .sec.first { padding-top: 34px; }
   .vplay-box { border-radius: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-bg div.sl.on { animation: none; } .hero-in { transition: none; } }
+
+/* ---------- Телефон: як у jetcar ---------- */
+@media (max-width: 760px) {
+  /* перший екран: текст зверху, рядок відео — окремою смугою під ним */
+  .hero { flex-direction: column; align-items: stretch; justify-content: flex-end; min-height: 100svh; }
+  .hero-in { padding-bottom: 26px; }
+  .hero-reel { position: relative; left: auto; right: auto; bottom: auto; padding: 0 0 22px; }
+  .reel-t { width: 132px; }
+  /* марки: по 2 в ряд, більші плитки */
+  .brands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .br { height: 118px; border-radius: 16px; }
+  .br img { max-height: 54px; }
+  /* «Чому Top Dealers»: іконка ліворуч, число праворуч, текст під ними */
+  .why { gap: 12px; }
+  .why-c { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; padding: 22px 22px 24px; }
+  .why-c .ic { width: 56px; height: 56px; }
+  .why-c .big { margin: 0; text-align: right; font-size: 28px; }
+  .why-c p { grid-column: 1 / -1; margin-top: 16px; font-size: 14px; }
+}
+@media (max-width: 420px) { .brands { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
