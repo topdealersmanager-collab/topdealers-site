@@ -154,7 +154,7 @@ function renderCars() {
   if (!list.length) { $("#cars").innerHTML = '<p class="empty">За цим запитом авто немає. Змініть фільтри або натисніть «Скинути».</p>'; return; }
   $("#cars").innerHTML = list.map((c) => `
     <article class="car${c.origin === "official" ? " isoff" : ""}" tabindex="0" role="button" aria-label="${esc((c.year ? c.year + " " : "") + c.title)}" data-id="${c.id}">
-      <div class="car-ph">${c.photos[0] ? `<img src="${esc(photo(c.photos[0]))}" alt="${esc(c.title)}" loading="lazy">` : ""}
+      <div class="car-ph">${c.photos.length ? `<div class="trk">${c.photos.slice(0, 8).map((u, i) => `<img src="${esc(photo(u))}" alt="${esc(c.title)}, фото ${i + 1}" loading="lazy" draggable="false">`).join("")}</div>${c.photos.length > 1 ? `<span class="dots">${c.photos.slice(0, 8).map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span><button class="ph-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="ph-nav next" type="button" aria-label="Наступне фото">›</button>` : ""}` : ""}
         ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}</div>
       <h3 class="car-t"><a href="car.html?id=${c.id}">${esc(c.title)}</a></h3>
       <div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
@@ -172,6 +172,7 @@ function renderCars() {
       openLead({ direction: "sales", service: "Заявка на авто", title: "Заявка на авто", sub: `${c.year ? c.year + " " : ""}${c.title}${c.price ? ", " + price(c.price) : ""}`, car: c.id });
     };
     if (window.TDX) TDX.glow(b.querySelector(".car-ph"), c);
+    cardSwipe(b);
   });
   if (savedCtl) savedCtl.refresh();
 }
@@ -790,3 +791,21 @@ function enhanceSelect(sel) {
   sync();
 }
 document.querySelectorAll(".filters select").forEach(enhanceSelect);
+
+/* ---------- Гортання фото прямо в картці (великі фото): свайп на телефоні, стрілки на комп'ютері ---------- */
+function cardSwipe(card) {
+  const trk = card.querySelector(".trk");
+  if (!trk || trk.children.length < 2) return;
+  const imgs = [...trk.children], dots = [...card.querySelectorAll(".dots i")];
+  const load = (i) => { const im = imgs[i]; if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } };
+  let idx = 0;
+  trk.addEventListener("scroll", () => {
+    const i = Math.round(trk.scrollLeft / Math.max(1, trk.clientWidth));
+    load(i + 1);
+    if (i !== idx) { idx = i; dots.forEach((d, k) => d.classList.toggle("on", k === i)); }
+  }, { passive: true });
+  trk.addEventListener("touchstart", () => load(1), { passive: true, once: true });
+  const go = (d) => { const i = Math.max(0, Math.min(imgs.length - 1, idx + d)); load(i); trk.scrollTo({ left: i * trk.clientWidth, behavior: reduced ? "auto" : "smooth" }); };
+  card.querySelectorAll(".ph-nav").forEach((b) => b.onclick = (e) => { e.stopPropagation(); go(b.classList.contains("next") ? 1 : -1); });
+  card.addEventListener("mouseenter", () => load(1), { once: true });
+}
