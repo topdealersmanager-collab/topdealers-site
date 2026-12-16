@@ -115,7 +115,8 @@ function heroShow(k, user) {
   }
   layer.classList.add("sl");
   bg.appendChild(layer);
-  if (s.kind === "mp4") layer.play().catch(() => {});
+  // iPhone в режимі енергозбереження / Telegram-браузер можуть не дати запустити відео — тоді показуємо обкладинку й гортаємо далі за таймером
+  if (s.kind === "mp4") layer.play().catch(() => { layer.classList.add("on", "still"); heroTimed(7000); });
   [...bg.children].slice(0, -1).forEach((old) => { old.classList.add("out"); setTimeout(() => old.remove(), 1400); });
   // плитки: активна + прокрутка рядка до неї
   const row = $("#reel-row");
@@ -714,6 +715,10 @@ window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) ga
     ["#tdx-tools", "#tdx-saved"].forEach((id) => { const el = $(id); if (el) left.appendChild(el); });
     bar.append(left, t);
     box.parentNode.insertBefore(bar, box);
+  } else if (PAGE === "home" && $("#more")) {
+    // головна: «Усі авто» і «Вигляд» в одному рядку — менше розрізнених кнопок
+    const act = document.createElement("div"); act.className = "stock-act";
+    const more = $("#more"); more.replaceWith(act); act.append(more, t);
   } else box.parentNode.insertBefore(t, box);
   const apply = () => {
     box.classList.toggle("compact", v === "grid");

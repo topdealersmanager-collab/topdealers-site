@@ -972,3 +972,59 @@ main > .sec.first { padding-top: 34px; }
 .cars-bar .tdx-tools, .cars-bar .tdx-saved { margin: 0; }
 .cars-bar .viewtoggle { margin: 0 0 0 auto; }
 #sold-line { margin-top: 14px !important; }
+
+/* ---------- Футер на телефоні: усе від лівого краю, соцмережі рівною сіткою ---------- */
+@media (max-width: 760px) {
+  .foot-soc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .foot-soc a { justify-content: flex-start; min-width: 0; padding: 10px 12px; font-size: 12.5px; }
+  .foot-soc a svg { flex: none; }
+  .foot-soc a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot-hours .fi { display: block; }
+  .foot-hours .fi > svg { display: none; }
+  .foot-hours .fi > span { gap: 4px; }
+  .foot-hours .fi b::before { content: ""; display: inline-block; width: 14px; height: 2px; margin: 0 8px 4px 0; vertical-align: middle; background: var(--red); border-radius: 2px; }
+  .foot-hours dl { margin: 4px 0 0 !important; grid-template-columns: 150px auto; justify-content: start; gap: 6px 14px; }
+  .foot-map { margin-left: 0 !important; }
+}
+
+/* ---------- Головна, «Авто в наявності»: «Усі авто» + «Вигляд» в одному рядку, інструменти — акуратний ряд ---------- */
+.stock-act { display: flex; align-items: center; gap: 14px; }
+.stock-act .viewtoggle { margin: 0; }
+#stock #tdx-tools { margin: 0 0 20px; }
+@media (max-width: 760px) {
+  #stock .sec-top { gap: 16px; }
+  .stock-act { width: 100%; justify-content: space-between; }
+  .stock-act .viewtoggle > span { display: none; }
+  .stock-act .btn { flex: 1 1 auto; max-width: 240px; }
+  #stock #tdx-tools { margin: -4px 0 16px; }
+  #stock .tdx-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+  #stock .tdx-tool { min-height: 42px; padding: 0 10px; font-size: 13.5px; justify-content: center; }
+}
+
+/* ---------- Телефон: «Чому Top Dealers» — іконка й число зліва; соцмережі у футері рівно ---------- */
+@media (max-width: 760px) {
+  .why-c { grid-template-columns: auto auto; justify-content: start; column-gap: 14px; }
+  .why-c .big { text-align: left; }
+  .foot-soc a { padding: 10px 10px; gap: 6px; font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .why-c { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+  .why-c .big { margin: 0 !important; text-align: left !important; justify-self: start; }
+  .why-c p { flex: 1 1 100%; }
+}
+
+/* ---------- Телефон: відео першого екрана — смугою 16:9 угорі (без величезного зуму й «мила»), без «трясіння» висоти ---------- */
+.hero-bg video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.hero-bg video::-webkit-media-controls { display: none !important; }
+@media (max-width: 760px) {
+  .hero { min-height: 0 !important; display: block; }
+  .hero-bg { top: calc(var(--stripH) + var(--topH)); bottom: auto; height: calc(56.25vw + 70px); }
+  .hero-bg .sl { background-size: cover; }
+  .hero-bg video.sl { object-fit: cover; }
+  .hero-bg div.sl.on:not(.yt) { animation: none; }
+  .hero-shade { top: calc(var(--stripH) + var(--topH)); bottom: auto; height: calc(56.25vw + 72px);
+    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.25) 55%, var(--bg) 100%) !important; }
+  .hero-in { padding-top: calc(var(--stripH) + var(--topH) + 56.25vw - 30px) !important; padding-bottom: 22px !important; position: relative; }
+  .hero-reel { padding-bottom: 26px; }
+  .phero { min-height: 520px !important; }
+}
