@@ -432,3 +432,11 @@ h2 { background: linear-gradient(180deg, #F4F1EA 30%, #C9C2B2 100%); -webkit-bac
 .cars.compact .car-u { font-size: 12px; }
 .cars.compact .offtab { font-size: 8.5px; letter-spacing: .1em; padding: 3px 10px 4px; border-radius: 0 0 9px 9px; }
 @media (max-width: 620px) { .cars.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; } }
+
+/* ---------- Етап 1: лічильник продажів, «Підбери мені авто», свайп, збережені пошуки (extras.js з бота) ---------- */
+.hero-sold { margin-top: 22px !important; font-size: 15px !important; color: #C9C6BF !important; letter-spacing: .01em; }
+.hero-sold b { font-size: 1.35em; margin-right: 4px; }
+.cars-page .hero-sold { margin-top: 6px !important; }
+#tdx-tools { margin: -14px 0 22px; }
+#tdx-saved { margin: -6px 0 18px; }
+.sheet-body .tdx-fc { margin: 16px 0 6px; }

@@ -47,7 +47,9 @@
     <div class="sec-head">
       <h1 class="page-h1">Авто в наявності</h1>
       <p id="stock-count">Завантажуємо авто…</p>
+      <p class="hero-sold" id="sold-line" hidden></p>
     </div>
+    <div id="tdx-tools" hidden></div>
     <div class="tools">
       <input type="search" id="q" placeholder="Марка, модель або рік" aria-label="Пошук авто" autocomplete="off">
       <select id="brand" aria-label="Марка"><option value="">Усі марки</option></select>
@@ -58,6 +60,7 @@
         <option value="year">Новіші за роком</option>
       </select>
     </div>
+    <div id="tdx-saved" hidden></div>
     <div class="cars" id="cars"><p class="empty">Завантажуємо авто…</p></div>
     <div class="stock-more">
       <p class="muted-note">Не знайшли потрібне авто? Підберемо під ваш бюджет.</p>
@@ -107,6 +110,7 @@
   <button class="main" type="button" id="mbar-lead">Заявка</button>
 </nav>
 
+<script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

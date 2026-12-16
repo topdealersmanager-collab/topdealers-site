@@ -63,13 +63,14 @@ function lightsOn(lines) {
 }
 
 /* ---------- Авто з бота ---------- */
-let cars = [], usdRate = null;
+let cars = [], usdRate = null, savedCtl = null;
 async function loadCars() {
   try {
     const r = await fetch(`${API}/api/public/cars`);
     const d = await r.json();
     cars = (d.cars || []).filter((c) => c.status !== "sold");
     usdRate = d.usd_rate || null;
+    setupExtras(d);
   } catch (e) {
     $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
@@ -202,7 +203,29 @@ function renderCars() {
       ${uah(c.price) ? `<div class="car-u">${uah(c.price)}</div>` : ""}
     </button>`).join("");
   revealCars();
-  document.querySelectorAll(".car").forEach((b) => b.onclick = () => openCar(cars.find((c) => c.id === +b.dataset.id)));
+  document.querySelectorAll(".car").forEach((b) => {
+    const c = cars.find((x) => x.id === +b.dataset.id);
+    b.onclick = () => openCar(c);
+    if (window.TDX) TDX.glow(b.querySelector(".car-ph"), c);
+  });
+  if (savedCtl) savedCtl.refresh();
+}
+
+/* ---------- Спільні функції з бота (extras.js): підбір, свайп, поділитися, пошуки, ніч, сезони, лічильник ---------- */
+function setupExtras(d) {
+  if (!window.TDX) return;
+  TDX.init({ api: API, surface: "site", flags: d.features || {}, soldTotal: d.sold_total, cars: () => cars,
+    openCar: (c) => openCar(c), photo,
+    lead: (o) => openLead({ direction: "buyout", service: "Підбір авто", title: "Підберемо авто під вас", sub: o.comment }) });
+  TDX.ambient($(".hero-stage"));
+  TDX.counter($("#sold-line"));
+  TDX.tools($("#tdx-tools"));
+  if ($("#tdx-saved")) savedCtl = TDX.saved({ mount: $("#tdx-saved"),
+    get: () => ({ q: st.q, brand: st.brand }),
+    isDefault: (x) => !x.q && !x.brand,
+    match: (x, c) => (!x.brand || c.brand === x.brand) && (!x.q || `${c.year || ""} ${c.title}`.toLowerCase().includes(x.q)),
+    label: (x) => [x.brand, x.q && `«${x.q}»`].filter(Boolean).join(" · "),
+    apply: (x) => { st.q = x.q || ""; st.brand = x.brand || ""; $("#q").value = st.q; $("#brand").value = st.brand; renderCars(); } });
 }
 
 /* ---------- Статистика для звітів власникам: відкриття авто й контакти з сайту ---------- */
@@ -228,6 +251,7 @@ function openCar(c) {
     <h3 id="sheet-title">${esc(c.year ? c.year + " " : "")}${esc(c.title)}</h3>
     <div class="price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
     ${uah(c.price) ? `<div class="car-u">${uah(c.price)} за курсом НБУ</div>` : ""}
+    ${window.TDX ? TDX.forecastHtml(c) : ""}
     <div class="specs">${specs.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
     ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
     ${c.equipment.length ? `<ul class="equip">${c.equipment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -237,6 +261,7 @@ function openCar(c) {
       <a class="btn ghost" href="${CATALOG_TG}car_${c.id}" target="_blank" rel="noopener">Відкрити в каталозі</a>
       ${c.autoria_url ? `<a class="btn ghost" href="${esc(c.autoria_url)}" target="_blank" rel="noopener">AUTO.RIA</a>` : ""}
       ${c.damage_url ? `<a class="btn ghost" href="${esc(c.damage_url)}" target="_blank" rel="noopener">Історія з аукціону</a>` : ""}
+      ${window.TDX && TDX.shareOn() ? '<button class="btn ghost" type="button" data-share>Поділитися</button>' : ""}
     </div>
     <div class="upsell">
       <h4>Разом із цим авто</h4>
@@ -248,6 +273,8 @@ function openCar(c) {
   const carName = `${c.year ? c.year + " " : ""}${c.title}`;
   $("#sheet-body").querySelector(".btn.tg").addEventListener("click", () => track(c.id, "site_write"));
   $("#sheet-body").querySelector('a[href^="tel:"]').addEventListener("click", () => track(c.id, "site_call"));
+  const shb = $("#sheet-body").querySelector("[data-share]");
+  if (shb) shb.onclick = () => { track(c.id, "site_share"); TDX.share(c); };
   $("#sheet-body").querySelectorAll("[data-up]").forEach((b) => b.onclick = () => {
     const k = b.dataset.up;
     if (k === "call") openLead({ direction: "sales", service: "Огляд авто", title: "Записатися на огляд", sub: carName, car: c.id });
