@@ -1,0 +1,35 @@
+<!--meta {"title":"Каталог авто в наявності — Top Dealers, Львів","desc":"Усі авто в наявності в автосалоні Top Dealers у Львові: пошук за маркою, ціною й роком, фото, характеристики й ціни. Оновлюється разом із Telegram-каналом.","page":"cars","nav":"cars.html"}-->
+<div class="page-head">
+  <nav class="crumbs" aria-label="Навігація"><a href="./">Головна</a><span>Каталог</span></nav>
+  <h1 class="ttl">Каталог авто Top Dealers</h1>
+  <p class="sub" id="stock-count">Завантажуємо авто…</p>
+  <div class="filters" role="search">
+    <div class="f-row">
+      <div class="f-in"><input type="search" id="q" placeholder="Пошук за назвою або роком" aria-label="Пошук авто" autocomplete="off"></div>
+      <select id="brand" aria-label="Марка"><option value="">Усі марки</option></select>
+      <select id="sort" aria-label="Сортування">
+        <option value="new">Нові надходження</option>
+        <option value="cheap">Спершу дешевші</option>
+        <option value="expensive">Спершу дорожчі</option>
+        <option value="year">Новіші за роком</option>
+      </select>
+    </div>
+    <div class="f-rng">
+      <div class="rng"><h5>Вартість, $</h5><div>від <input id="pmin" inputmode="numeric" aria-label="Ціна від"> до <input id="pmax" inputmode="numeric" aria-label="Ціна до"></div></div>
+      <div class="rng"><h5>Рік випуску</h5><div>від <input id="ymin" inputmode="numeric" maxlength="4" aria-label="Рік від"> до <input id="ymax" inputmode="numeric" maxlength="4" aria-label="Рік до"></div></div>
+      <div class="f-act"><button class="f-reset" type="button" id="f-reset">Скинути ✕</button><button class="btn sm" type="button" id="f-show">Показати пропозиції</button></div>
+    </div>
+  </div>
+  <p class="hero-sold" id="sold-line" hidden style="margin-top:18px !important"></p>
+</div>
+
+<main class="cars-page">
+  <div id="tdx-tools" hidden></div>
+  <div id="tdx-saved" hidden></div>
+  <div class="cars" id="cars"><p class="empty">Завантажуємо авто…</p></div>
+  <div class="cars-more">
+    <p>Не знайшли потрібне авто?<br>Підберемо під ваш бюджет</p>
+    <a class="btn" href="https://worker-production-6816f790.up.railway.app/request?from=site&amp;type=selection" target="_blank" rel="noopener">Замовити підбір</a>
+    <button class="btn ghost" type="button" data-lead="call">Зв'язатися з нами</button>
+  </div>
+</main>

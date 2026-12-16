@@ -1,0 +1,33 @@
+<!-- Картка авто -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-box">
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Закрити">✕</button>
+    <div class="gal-wrap"><div class="gal" id="gal"></div>
+      <button class="gal-nav prev" id="gal-prev" type="button" aria-label="Попереднє фото">‹</button>
+      <button class="gal-nav next" id="gal-next" type="button" aria-label="Наступне фото">›</button></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Заявка -->
+<div class="sheet lead" id="lead" hidden role="dialog" aria-modal="true" aria-labelledby="lead-title">
+  <form class="lead-box" id="lead-form" novalidate>
+    <button class="sheet-close" id="lead-close" type="button" aria-label="Закрити">✕</button>
+    <h3 id="lead-title">Залиште заявку</h3>
+    <p id="lead-sub">Менеджер зв'яжеться з вами в робочий час.</p>
+    <label>Ім'я<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+380…" maxlength="20"></label>
+    <fieldset class="how"><legend>Як з вами зв'язатися?</legend>
+      <label><input type="radio" name="how" value="Дзвінок" checked><span>Дзвінок</span></label>
+      <label><input type="radio" name="how" value="Telegram"><span>Telegram</span></label>
+      <label><input type="radio" name="how" value="Viber"><span>Viber</span></label>
+      <label><input type="radio" name="how" value="WhatsApp"><span>WhatsApp</span></label>
+    </fieldset>
+    <label><span>Коментар <span class="optional">необов'язково</span></span><textarea name="comment" rows="2" maxlength="1000"></textarea></label>
+    <label class="agree"><input type="checkbox" name="agree"><span>Погоджуюся на <a href="legal.html#consent" target="_blank">обробку персональних даних</a></span></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="lead-err" id="lead-err" role="alert"></p>
+    <button class="btn" type="submit" id="lead-send">Надіслати заявку</button>
+    <div class="lead-ok" id="lead-ok" hidden><h3>Дякуємо!</h3><p>Заявку отримали. Зв'яжемося з вами найближчим часом.</p></div>
+  </form>
+</div>

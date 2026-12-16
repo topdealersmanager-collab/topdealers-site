@@ -7,7 +7,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const price = (n) => (n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "$" : "");
 const PAGE = document.body.dataset.page || "home";
-const HOME_LIMIT = 6;
+// головна на комп'ютері: 10 авто плиткою, 6 — великими фото; на телефоні — 6
+const homeLimit = () => ($("#cars") && $("#cars").classList.contains("compact") && matchMedia("(min-width: 1061px)").matches ? 10 : 6);
 document.documentElement.classList.add("js");
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";  // на головній — кілька свіжих авто, усі — на сторінці «Авто в наявності»
 
@@ -23,11 +24,13 @@ async function loadCars() {
     usdRate = d.usd_rate || null;
     setupExtras(d);
   } catch (e) {
-    $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
+    if ($("#cars")) $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
-  if (PAGE === "home") { setHero(); renderBrands(); setDeptPhotos(); } else setupTools();
-  renderCars();
+  if (PAGE === "home") { setHero(); renderBrands(); }
+  if (PAGE === "cars") setupTools();
+  setPickPhotos();
+  if ($("#cars")) renderCars();
 }
 function photo(url) { return url ? (url.startsWith("http") ? url : API + url) : ""; }
 function meta(c) { return [c.mileage, c.fuel && (c.fuel + (c.volume ? " " + c.volume + " л" : "")), c.drive && c.drive + " привід"].filter(Boolean).join(", "); }
@@ -61,7 +64,6 @@ function setHeroVideo() {
 }
 
 /* ---------- Обери свій автомобіль: марки з наявності ---------- */
-const BRAND_ICONS = new Set(["acura","astonmartin","audi","bentley","bmw","cadillac","chevrolet","chrysler","citroen","dacia","ferrari","fiat","ford","honda","hyundai","infiniti","jeep","kia","lamborghini","lucid","maserati","mazda","mclaren","mini","mitsubishi","nissan","opel","peugeot","polestar","porsche","ram","renault","rollsroyce","seat","skoda","smart","subaru","suzuki","tesla","toyota","volkswagen","volvo"]);
 function renderBrands() {
   const box = $("#brand-grid");
   if (!box) return;
@@ -70,10 +72,10 @@ function renderBrands() {
   const list = Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 15);
   if (!list.length) { box.innerHTML = '<p class="empty">Марки з’являться разом з авто.</p>'; return; }
   box.innerHTML = list.map(([b, n]) => {
-    const key = b.toLowerCase().replace(/[^a-z]/g, "");
-    const mark = BRAND_ICONS.has(key) ? `<span class="lg" style="--m:url(assets/brands/${key}.svg)"></span>` : `<span class="wm">${esc(b)}</span>`;
-    return `<a class="br" href="cars.html?brand=${encodeURIComponent(b)}" title="${esc(b)} — ${n} авто">${mark}<span class="cnt">${n}</span><span class="nm">${esc(b)}</span></a>`;
+    const key = b.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    return `<a class="br" href="cars.html?brand=${encodeURIComponent(b)}" title="${esc(b)} — ${n} авто"><img src="assets/logos/${key}.webp" alt="${esc(b)}" loading="lazy" data-wm="${esc(b)}"><span class="cnt">${n}</span><span class="nm">${esc(b)}</span></a>`;
   }).join("");
+  box.querySelectorAll("img").forEach((im) => im.onerror = () => { const w = document.createElement("span"); w.className = "wm"; w.textContent = im.dataset.wm; im.replaceWith(w); });
 }
 
 const st = { q: "", brand: "", sort: "new", pmin: 0, pmax: 0, ymin: 0, ymax: 0 };
@@ -99,7 +101,7 @@ function setupTools() {
   if (sh) sh.onclick = () => $("#cars").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 function listForPage() {
-  if (PAGE === "home") return cars.slice(0, HOME_LIMIT);
+  if (PAGE === "home") return cars.slice(0, homeLimit());
   let list = cars.filter((c) => (!st.brand || c.brand === st.brand)
     && (!st.q || `${c.year || ""} ${c.title}`.toLowerCase().includes(st.q))
     && (!st.pmin || (c.price || 0) >= st.pmin) && (!st.pmax || (c.price && c.price <= st.pmax))
@@ -340,13 +342,14 @@ setTimeout(() => {
     sub: "Залиште номер — підберемо варіант із наявності або під замовлення" });
 }, 40000);
 
-/* ---------- Відділи: фото й ефекти ---------- */
-function setDeptPhotos() {
+/* ---------- Фото з наявності для перших екранів і блоків сторінок відділів ---------- */
+function setPickPhotos() {
   const withPh = cars.filter((c) => c.photos.length);
-  const pick = (i) => withPh[Math.min(i, withPh.length - 1)];
-  const s = withPh.find((c) => c.id !== 6 && c.id !== 4) || pick(1);
-  const img = $("#sell-img");
-  if (img && s) img.src = photo(s.photos[s.photos.length > 2 ? 2 : 0]);
+  if (!withPh.length) return;
+  document.querySelectorAll("img[data-pick]").forEach((img) => {
+    const c = withPh[(+img.dataset.pick || 0) % withPh.length];
+    img.src = photo(c.photos[0]);
+  });
 }
 function setupDepts() {
   const map = $(".routes");  // на телефоні — ближче до маршрутів, щоб підписи читались
@@ -434,7 +437,7 @@ function revealCars() {
   items.forEach((x) => io.observe(x));
 }
 (function revealSections() {
-  const els = document.querySelectorAll("main .ttl, .brands, .why, .svc, .steps, .markets, .route, .split-ph, .vis-detail, .trust, .faq, .contacts, .filters");
+  const els = document.querySelectorAll("main .ttl, .brands, .why, .svc, .steps, .markets, .split-ph, .vis-detail, .trust, .faq, .contacts, .filters, .opts, .screen, .fees, .reqs, .iform");
   if (!("IntersectionObserver" in window) || reduced) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
   els.forEach((x) => { x.classList.add("rv"); io.observe(x); });
@@ -528,7 +531,7 @@ window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) ga
     box.classList.toggle("compact", v === "grid");
     t.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
   };
-  t.querySelectorAll("button").forEach((b) => b.onclick = () => { v = b.dataset.v; try { localStorage.setItem("td_view", v); } catch (e) { /* */ } apply(); });
+  t.querySelectorAll("button").forEach((b) => b.onclick = () => { v = b.dataset.v; try { localStorage.setItem("td_view", v); } catch (e) { /* */ } apply(); if (PAGE === "home" && cars.length) renderCars(); });
   apply();
 })();
 
@@ -545,3 +548,49 @@ window.addEventListener("resize", () => { if (galFlow && !$("#sheet").hidden) ga
     c.hidden = true; document.body.classList.remove("cookie-on");
   };
 })();
+
+/* ---------- Форма заявки на сторінці ---------- */
+document.querySelectorAll(".iform").forEach((f) => f.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const msg = f.querySelector(".iform-msg"), btn = f.querySelector("button[type=submit]");
+  const say = (t, cls) => { msg.textContent = t; msg.className = "iform-msg " + (cls || ""); };
+  const name = f.name.value.trim(), phone = f.phone.value.trim();
+  if (!name) { say("Вкажіть ваше ім'я.", "err"); f.name.focus(); return; }
+  if (phone.replace(/\D/g, "").length < 9) { say("Вкажіть номер телефону, щоб ми могли зв'язатися.", "err"); f.phone.focus(); return; }
+  if (!f.agree.checked) { say("Підтвердьте згоду на обробку персональних даних.", "err"); return; }
+  btn.disabled = true; btn.textContent = "Надсилаємо…";
+  try {
+    const r = await fetch(API + "/api/public/lead", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone, comment: f.comment ? f.comment.value.trim() : "", website: f.website.value,
+        direction: f.dataset.direction || "sales", service: f.dataset.service || "", car_id: null, source: "site" }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || "Не вдалося надіслати заявку.");
+    f.reset(); say("Дякуємо! Заявку отримали — зв'яжемося найближчим часом.", "ok");
+    try { localStorage.setItem("td_lead_sent", String(Date.now())); } catch (e) { /* */ }
+  } catch (e) { say((e.message || "Не вдалося надіслати заявку.") + " Або подзвоніть: +380 93 330 6006.", "err"); }
+  finally { btn.disabled = false; btn.textContent = "Надіслати заявку"; }
+}));
+
+/* ---------- Графік: сьогоднішній день і «зараз відчинено» (час Києва) ---------- */
+(function hoursToday() {
+  const box = $("#hours");
+  if (!box) return;
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Kiev" }));
+  const d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+  const slot = d === 0 ? [12, 15, "0"] : d === 6 ? [11, 17, "6"] : [10, 20, "1"];
+  const dt = box.querySelector(`dt[data-d="${slot[2]}"]`);
+  if (dt) dt.classList.add("today");
+  const open = m >= slot[0] * 60 && m < slot[1] * 60, on = $("#open-now");
+  if (on) { on.className = "open-now " + (open ? "on" : "off"); on.textContent = open ? `Зараз відчинено — до ${slot[1]}:00` : "Зараз зачинено"; }
+})();
+
+/* ---------- Кодування: перемикачі вмикаються по черзі ---------- */
+(function codingScreen() {
+  const sc = document.querySelector(".screen");
+  if (!sc) return;
+  const run = () => sc.querySelectorAll(".toggles li").forEach((li, i) => setTimeout(() => li.classList.add("on"), reduced ? 0 : 300 + i * 260));
+  if (!("IntersectionObserver" in window)) return run();
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { run(); io.disconnect(); } }, { threshold: 0.35 });
+  io.observe(sc);
+})();
+markLoaded(); window.addEventListener("load", () => markLoaded());

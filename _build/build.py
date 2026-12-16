@@ -1,0 +1,39 @@
+"""Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
+Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
+import json, os, re
+V = "4"
+B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
+part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
+HEAD = """<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="assets/logo.png">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v={v}">{extra_head}
+</head>
+<body data-page="{page}">
+"""
+for fn in sorted(os.listdir(os.path.join(B, "pages"))):
+    src = open(os.path.join(B, "pages", fn), encoding="utf-8").read()
+    m = re.match(r"<!--meta (\{.*?\})-->\n", src, re.S)
+    meta = json.loads(m.group(1)); body = src[m.end():]
+    header = part("header.html")
+    nav = meta.get("nav")
+    if nav: header = header.replace(f'<a href="{nav}">', f'<a class="on" href="{nav}" aria-current="page">', 1)
+    html = HEAD.format(title=meta["title"], desc=meta["desc"], page=meta.get("page", "info"), v=V, extra_head=meta.get("head", "")) \
+        + part("icons.html") + "\n" + header + "\n" + body.rstrip() + "\n\n" + part("footer.html") + "\n" \
+        + (part("modals.html") if meta.get("modals", True) else "") + part("tail.html") + \
+        f'\n<script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>\n<script src="site.js?v={V}"></script>\n</body>\n</html>\n'
+    open(os.path.join(ROOT, fn), "w", encoding="utf-8").write(html)
+    print("built", fn)
