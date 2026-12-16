@@ -1071,3 +1071,16 @@ main > .sec.first { padding-top: 34px; }
 .auc-c p { margin-top: 14px; color: #C3C3C9; font-size: 14.5px; }
 @media (max-width: 980px) { .why.why6, .auc { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 620px) { .why.why6, .auc { grid-template-columns: 1fr; } .why6 .why-c .mid { margin-top: 0; } }
+
+/* ---------- Детейлінг: плитки послуг з фото ---------- */
+.dtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dtile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 250px; padding: 22px 24px; border: 0; border-radius: var(--r); overflow: hidden; background: #111; color: #fff; text-align: left; cursor: pointer; isolation: isolate; }
+.dtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: brightness(.82) saturate(.95); transition: transform .7s var(--ease), filter .4s; }
+.dtile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.1) 100%); }
+.dtile:hover img { transform: scale(1.03); filter: none; }
+.dt-t { font: 800 19px/1.2 var(--head); text-transform: uppercase; }
+.dt-s { margin-top: 6px; font-size: 14px; color: #D2D2D7; padding-right: 40px; }
+.dt-a { position: absolute; right: 20px; bottom: 22px; width: 36px; height: 36px; padding: 9px; border-radius: 50%; background: var(--red); color: #fff; transition: transform .25s; }
+.dtile:hover .dt-a { transform: translateX(3px); }
+@media (max-width: 980px) { .dtiles { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .dtiles { grid-template-columns: 1fr; } .dtile { min-height: 200px; } }
