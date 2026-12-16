@@ -1028,3 +1028,7 @@ main > .sec.first { padding-top: 34px; }
   .hero-reel { padding-bottom: 26px; }
   .phero { min-height: 520px !important; }
 }
+
+/* ---------- Сторінка авто на телефоні: рядок мініатюр не розпирає сторінку (відкриття з QR / «Поділитися») ---------- */
+.cp-top > *, .cp-gal, .cp-side, .cp-acc, .cp-acc > * { min-width: 0; }
+.cp-thumbs { max-width: 100%; }
