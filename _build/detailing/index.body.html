@@ -1,0 +1,176 @@
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <p class="eyebrow">Детейлінг-центр у Львові</p>
+      <h1>Top Dealers<br><span>Detailing</span></h1>
+      <p class="hero-tags">Мийка · Полірування · Кераміка · Плівка · Хімчистка · Шумоізоляція</p>
+      <div class="hero-btns">
+        <button class="btn big" type="button" data-book="Запис на огляд">Записатися на огляд <svg><use href="#i-arrow"/></svg></button>
+        <a class="btn ghost" href="#prices">Послуги та ціни</a>
+      </div>
+      <div class="hero-card">
+        <a class="hc-i" href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener"><b>4,9 <svg><use href="#i-star"/></svg></b><span>93 відгуки в Google</span></a>
+        <span class="hc-sep" aria-hidden="true"></span>
+        <div class="hc-i"><b>Будь-які авто</b><span>не лише куплені в нас</span></div>
+        <span class="hc-sep" aria-hidden="true"></span>
+        <a class="hc-i" href="#contacts"><b>Чорновола, 14</b><span>поруч з автосалоном</span></a>
+      </div>
+    </div>
+    <div class="hero-car" id="hero-car">
+      <img src="../assets/det-clean-shine.webp" alt="Volkswagen Touareg після детейлінгу в студії Top Dealers Detailing" fetchpriority="high">
+      <div class="spots" id="spots" aria-hidden="true"></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Швидкий перехід">
+    <a href="#works">Роботи</a><a href="#prices">Ціни</a><a href="#services">Послуги</a><a href="#complexes">Комплекси</a><a href="#steps">Етапи</a><a href="#faq">Питання</a><a href="#contacts">Контакти</a>
+  </nav>
+</section>
+
+<main>
+  <!-- До / після -->
+  <section class="sec ba-sec" id="before-after">
+    <div class="ba-head">
+      <h2 class="ttl">До і після</h2>
+      <p class="sub">Потягніть повзунок — це те саме авто до і після нашої роботи.</p>
+      <div class="ba-modes" role="group" aria-label="Що показати">
+        <button type="button" class="on" data-mode="clean">Мийка й детейлінг</button>
+        <button type="button" data-mode="film">Поклейка плівки</button>
+      </div>
+    </div>
+    <div class="ba" id="ba">
+      <img class="ba-after" id="ba-after" src="../assets/det-clean-shine.webp" alt="Volkswagen Touareg після мийки й детейлінгу" loading="lazy">
+      <div class="ba-before" id="ba-before-wrap"><img id="ba-before" src="../assets/det-dirty.webp" alt="Той самий Volkswagen Touareg до мийки" loading="lazy"></div>
+      <span class="ba-line" id="ba-line" aria-hidden="true"><i></i></span>
+      <span class="ba-tag l">До</span><span class="ba-tag r">Після</span>
+      <input class="ba-range" id="ba-range" type="range" min="0" max="100" value="50" aria-label="Порівняти до і після">
+    </div>
+  </section>
+
+  <!-- Наші роботи -->
+  <section class="sec" id="works">
+    <div class="sec-head">
+      <h2 class="ttl">Наші роботи</h2>
+      <div class="car-nav"><span class="car-count" id="works-count">1 / 6</span><button class="rb" type="button" data-scroll="works-row" data-dir="-1" aria-label="Назад"><svg><use href="#i-left"/></svg></button><button class="rb" type="button" data-scroll="works-row" data-dir="1" aria-label="Далі"><svg><use href="#i-arrow"/></svg></button></div>
+    </div>
+    <div class="row" id="works-row"></div>
+    <a class="more" href="https://www.instagram.com/topdealers.detailing/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Більше робіт в Instagram @topdealers.detailing</a>
+  </section>
+
+  <!-- Послуги та ціни -->
+  <section class="sec" id="prices">
+    <h2 class="ttl">Послуги та ціни</h2>
+    <div class="calc">
+      <div class="calc-t"><b>Оберіть клас автомобіля</b><span>Ціна робіт залежить від розміру й класу авто</span></div>
+      <div class="cls" id="cls" role="radiogroup" aria-label="Клас авто"></div>
+      <p class="cls-hint" id="cls-hint"></p>
+    </div>
+    <div class="pfilter">
+      <label class="search"><svg><use href="#i-search"/></svg><input id="psearch" type="search" placeholder="Пошук послуги, наприклад «кераміка»" aria-label="Пошук послуги"></label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p class="note">Ціни попередні. Точний кошторис узгоджуємо після огляду авто — безкоштовно.</p>
+    <div id="plist"></div>
+    <div class="nf">
+      <div><b>Не знайшли потрібну послугу?</b><span>Опишіть, що треба зробити, — підкажемо рішення й назвемо ціну.</span></div>
+      <button class="btn" type="button" data-book="Інша послуга">Залишити заявку</button>
+    </div>
+  </section>
+
+  <!-- Категорії -->
+  <section class="sec" id="services">
+    <div class="sec-head">
+      <h2 class="ttl">Послуги детейлінгу<br>та дооснащення</h2>
+      <div class="car-nav"><button class="rb" type="button" data-scroll="cat-row" data-dir="-1" aria-label="Назад"><svg><use href="#i-left"/></svg></button><button class="rb" type="button" data-scroll="cat-row" data-dir="1" aria-label="Далі"><svg><use href="#i-arrow"/></svg></button></div>
+    </div>
+    <div class="row" id="cat-row"></div>
+  </section>
+
+  <!-- Все в одному місці -->
+  <section class="sec one">
+    <div class="one-img"><img src="../assets/det-clean.webp" alt="Авто в студії Top Dealers Detailing" loading="lazy"></div>
+    <div class="one-txt">
+      <h2 class="ttl">Все для вашого авто.<br>В одному місці.</h2>
+      <ul class="one-l">
+        <li><i>01</i><div><b>Продаж, детейлінг і мийка поруч</b><span>Автосалон і детейлінг-центр Top Dealers — за однією адресою: Львів, вул. Чорновола, 14.</span></div></li>
+        <li><i>02</i><div><b>Готуємо авто до продажу і після покупки</b><span>Мийка, полірування й хімчистка перед продажем — авто виглядає дорожче на фото й наживо. Після покупки — захист кузова плівкою чи керамікою.</span></div></li>
+        <li><i>03</i><div><b>Працюємо з будь-якими авто</b><span>Не лише з тими, що купили в нас. Огляд і кошторис — до початку робіт.</span></div></li>
+      </ul>
+      <button class="btn" type="button" data-book="Запис на огляд">Записатися на огляд <svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <!-- Комплекси -->
+  <section class="sec" id="complexes">
+    <h2 class="ttl">Комплекси детейлінгу</h2>
+    <p class="sub">Готові набори робіт — вигідніше, ніж замовляти кожну послугу окремо.</p>
+    <div class="cx" id="cx"></div>
+  </section>
+
+  <!-- Етапи -->
+  <section class="sec" id="steps">
+    <h2 class="ttl">Як відбувається робота</h2>
+    <p class="sub">П'ять кроків — від першого дзвінка до видачі авто.</p>
+    <ol class="steps">
+      <li><span class="st-n">01</span><b>Обговорюємо завдання</b><p>Розпитуємо, як ви їздите і що хочете отримати: блиск, захист від сколів чи свіжий салон.</p></li>
+      <li><span class="st-n">02</span><b>Оглядаємо авто</b><p>Під світлом перевіряємо лак, сколи, подряпини й салон. Показуємо, що бачимо.</p></li>
+      <li><span class="st-n">03</span><b>Узгоджуємо кошторис</b><p>Називаємо точну вартість і терміни до початку робіт. Без доплат «по ходу».</p></li>
+      <li><span class="st-n">04</span><b>Виконуємо роботи</b><p>Готуємо поверхню, робимо роботу й перевіряємо результат під лампами.</p></li>
+      <li><span class="st-n">05</span><b>Видаємо авто</b><p>Разом оглядаємо результат і пояснюємо, як доглядати за покриттям далі.</p></li>
+    </ol>
+  </section>
+
+  <!-- Відгуки -->
+  <section class="sec" id="reviews">
+    <h2 class="ttl">Відгуки клієнтів</h2>
+    <div class="rv">
+      <a class="rv-c" href="https://share.google/N2EPvvuUMFmXJKJxo" target="_blank" rel="noopener">
+        <span class="rv-g"><svg><use href="#i-g"/></svg>Google</span>
+        <b>4,9</b><span class="rv-s"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+        <span class="rv-n">93 відгуки про Top Dealers</span><span class="rv-l">Читати в Google <svg><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="rv-c" href="https://www.instagram.com/topdealers.detailing/" target="_blank" rel="noopener">
+        <span class="rv-g"><svg><use href="#i-ig"/></svg>Instagram</span>
+        <b class="rv-ig">@topdealers.detailing</b>
+        <span class="rv-n">Роботи, процес і результат — щодня в нашому Instagram</span><span class="rv-l">Перейти <svg><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <h2 class="ttl">Часті запитання</h2>
+    <div class="faq" id="faq-list">
+      <details><summary>Скільки коштує детейлінг мого авто?</summary><p>Ціна залежить від класу авто, стану лаку й салону та обсягу робіт. Оберіть клас у розділі «Послуги та ціни», щоб побачити орієнтир, а точну суму назвемо після безкоштовного огляду.</p></details>
+      <details><summary>Чи можна дізнатися ціну до візиту?</summary><p>Так. Надішліть марку, модель, рік і кілька фото авто в Instagram або залиште заявку — назвемо попередню вартість. Остаточну узгодимо після огляду, до початку робіт.</p></details>
+      <details><summary>Скільки часу займає робота?</summary><p>Мийка — кілька годин, хімчистка чи полірування — зазвичай 1–2 дні, повне обклеювання плівкою — кілька днів. Точний термін скажемо разом із кошторисом.</p></details>
+      <details><summary>Ви працюєте лише з авто, купленими в Top Dealers?</summary><p>Ні, приймаємо будь-які авто. Клієнтам автосалону підкажемо, як підготувати авто до продажу або захистити його після покупки.</p></details>
+      <details><summary>Що краще: плівка чи кераміка?</summary><p>Плівка фізично захищає від сколів і подряпин — для капота, бамперів, фар і дзеркал. Кераміка дає глибокий блиск і полегшує мийку, але від каміння не рятує. Часто роблять разом: плівку на зони ризику, кераміку на решту кузова.</p></details>
+      <details><summary>Як доглядати за авто після кераміки чи плівки?</summary><p>Першими днями не мийте авто, далі — ручна мийка без агресивної хімії й щіток. Детальні поради дамо під час видачі авто.</p></details>
+      <details><summary>Що входить у детейлінг салону?</summary><p>Пилосос і чищення всіх поверхонь, хімчистка сидінь, стелі й килимків, очищення та догляд за шкірою й пластиком, чисте скло. Склад залежить від стану салону.</p></details>
+      <details><summary>Як записатися?</summary><p>Натисніть «Записатися», додайте потрібні послуги через «+» або подзвоніть: +380 93 330 6006. Узгодимо зручний день і час.</p></details>
+    </div>
+  </section>
+
+  <!-- Запис / контакти -->
+  <section class="sec book" id="contacts">
+    <div class="book-txt">
+      <h2 class="ttl">Записатися на огляд</h2>
+      <p class="sub">Приїжджайте — оглянемо авто, підкажемо, що варто зробити, і назвемо ціну.</p>
+      <dl class="bk">
+        <dt><svg><use href="#i-pin"/></svg>Адреса</dt><dd>Львів, вул. Чорновола, 14</dd>
+        <dt><svg><use href="#i-phone"/></svg>Телефон</dt><dd><a href="tel:+380933306006">+380 93 330 6006</a></dd>
+        <dt><svg><use href="#i-clock"/></svg>Графік</dt><dd id="bk-hours"></dd>
+      </dl>
+      <div class="bk-btns">
+        <button class="btn big" type="button" data-book="Запис на огляд">Записатися <svg><use href="#i-arrow"/></svg></button>
+        <a class="btn ghost" href="tel:+380933306006">Подзвонити</a>
+        <a class="rb" href="https://ig.me/m/topdealers.detailing" target="_blank" rel="noopener" aria-label="Написати в Instagram"><svg><use href="#i-ig"/></svg></a>
+      </div>
+    </div>
+    <div class="book-map">
+      <iframe title="Top Dealers Detailing на мапі" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2,+%D0%B2%D1%83%D0%BB.+%D0%A7%D0%BE%D1%80%D0%BD%D0%BE%D0%B2%D0%BE%D0%BB%D0%B0,+14&output=embed"></iframe>
+    </div>
+  </section>
+</main>
+

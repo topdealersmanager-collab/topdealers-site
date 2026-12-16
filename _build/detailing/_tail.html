@@ -1,0 +1,53 @@
+<footer class="df">
+  <div class="df-in">
+    <a class="dh-logo" href="./"><img src="../assets/logo.png" alt="Top Dealers"><span>Detailing</span></a>
+    <nav class="df-nav"><a href="./#prices">Послуги та ціни</a><a href="./#works">Наші роботи</a><a href="./#complexes">Комплекси</a><a href="./#faq">Питання</a><a href="./#contacts">Контакти</a></nav>
+    <nav class="df-nav"><a href="../">Автосалон Top Dealers</a><a href="../cars.html">Авто в наявності</a><a href="https://www.instagram.com/topdealers.detailing/" target="_blank" rel="noopener">Instagram @topdealers.detailing</a></nav>
+  </div>
+  <div class="df-legal"><span>© ТОВ «ЛІМІТЕД-АВТО»</span><a href="../legal.html#terms">Умови</a><a href="../legal.html#privacy">Конфіденційність</a><a href="../legal.html#cookies">Cookie</a></div>
+</footer>
+
+<!-- Мобільна панель -->
+<nav class="mbar" aria-label="Швидкий зв'язок">
+  <a href="tel:+380933306006">Подзвонити</a>
+  <button type="button" data-open-bag>Обрані <b class="bag-n" data-bag-n>0</b></button>
+  <button class="main" type="button" data-book="Запис на огляд">Записатися</button>
+</nav>
+
+<!-- Кошик / заявка -->
+<div class="drawer" id="bag" hidden>
+  <div class="dr-bg" data-close></div>
+  <aside class="dr" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+    <button class="dr-x" type="button" data-close aria-label="Закрити"><svg><use href="#i-x"/></svg></button>
+    <h3 id="bag-title">Заявка на детейлінг</h3>
+    <p class="dr-sub" id="bag-sub">Оберіть послуги через «+» або просто залиште номер — підкажемо самі.</p>
+    <div class="bag-list" id="bag-list"></div>
+    <div class="bag-empty" id="bag-empty"><svg><use href="#i-bag"/></svg><b>Поки нічого не обрано</b><a href="./#prices" data-close>Перейти до послуг</a></div>
+    <form class="bag-f" id="bag-f" novalidate>
+      <label>Клас авто<select name="cls" id="bag-cls"></select></label>
+      <label>Авто <small>(марка, модель, рік)</small><input name="car" maxlength="80" placeholder="Наприклад, BMW X5 2019"></label>
+      <label>Ім'я<input name="name" autocomplete="name" maxlength="80" placeholder="Як до вас звертатися"></label>
+      <label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+380…" required></label>
+      <fieldset class="how"><legend>Як зручно зв'язатися</legend>
+        <label><input type="radio" name="how" value="Дзвінок" checked><span>Дзвінок</span></label>
+        <label><input type="radio" name="how" value="Telegram"><span>Telegram</span></label>
+        <label><input type="radio" name="how" value="Viber"><span>Viber</span></label>
+        <label><input type="radio" name="how" value="WhatsApp"><span>WhatsApp</span></label>
+      </fieldset>
+      <label>Що зробити <small>(необов'язково)</small><textarea name="comment" rows="2" maxlength="600" placeholder="Подряпина на дверях, запах у салоні…"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="agree"><input type="checkbox" name="agree"><span>Погоджуюся на <a href="../legal.html#consent" target="_blank">обробку персональних даних</a></span></label>
+      <p class="f-err" id="bag-err" role="alert"></p>
+      <button class="btn big wide" type="submit" id="bag-send">Надіслати заявку</button>
+    </form>
+    <div class="bag-ok" id="bag-ok" hidden><svg><use href="#i-check"/></svg><b>Дякуємо! Заявку отримали.</b><span>Зателефонуємо найближчим часом, щоб узгодити день і час.</span></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<button class="to-top" id="to-top" type="button" aria-label="Нагору"><svg><use href="#i-up"/></svg></button>
+
+<script src="data.js?v={V}"></script>
+<script src="det.js?v={V}"></script>
+</body>
+</html>

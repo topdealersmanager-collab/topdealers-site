@@ -1,7 +1,7 @@
 """Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
 Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
 import json, os, re
-V = "24"
+V = "25"
 B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
 part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
 HEAD = """<!DOCTYPE html>
@@ -37,3 +37,14 @@ for fn in sorted(os.listdir(os.path.join(B, "pages"))):
         f'\n<script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>\n<script src="site.js?v={V}"></script>\n</body>\n</html>\n'
     open(os.path.join(ROOT, fn), "w", encoding="utf-8").write(html)
     print("built", fn)
+
+# --- Окремий сайт детейлінгу: _build/detailing/{_head,_tail}.html + *.body.html → detailing/*.html
+DV = "2"
+DB = os.path.join(B, "detailing")
+dhead = open(os.path.join(DB, "_head.html"), encoding="utf-8").read().replace("<!--ICONS-->", part("icons.html"))
+dtail = open(os.path.join(DB, "_tail.html"), encoding="utf-8").read()
+for fn, title, page in [("index", "Top Dealers Detailing — детейлінг-центр у Львові", "home"), ("service", "Послуга — Top Dealers Detailing", "service"), ("case", "Наша робота — Top Dealers Detailing", "case")]:
+    body = open(os.path.join(DB, fn + ".body.html"), encoding="utf-8").read()
+    html = (dhead.replace("{TITLE}", title).replace("{PAGE}", page) + body + dtail).replace("{V}", DV)
+    open(os.path.join(ROOT, "detailing", fn + ".html"), "w", encoding="utf-8").write(html)
+    print("built detailing/" + fn + ".html")
