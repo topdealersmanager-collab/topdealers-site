@@ -402,7 +402,6 @@ function openSheet(c) {
     </div>
     <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}
       ${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div>
-    ${window.TDX ? TDX.forecastHtml(c) : ""}
     ${descHtml(c.description)}
     ${eq.length ? `<h4 class="eq-h">Комплектація</h4><ul class="equip">${eq.map((x, i) => `<li${i >= EQ ? " hidden" : ""}>${esc(x)}</li>`).join("")}</ul>
       ${eq.length > EQ ? `<button class="eq-more" type="button">Показати всю комплектацію (${eq.length})</button>` : ""}` : ""}
@@ -836,8 +835,7 @@ function renderCarPage() {
         <a class="cp-round" href="tel:+380933306006" aria-label="Подзвонити" title="Подзвонити"><svg><use href="#i-phone"/></svg></a>
       </div>
       <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div>
-      ${window.TDX ? TDX.forecastHtml(c) : ""}
-    </aside>
+      </aside>
   </section>
   <section class="cp-acc">
     ${c.description ? `<details open><summary>Опис</summary><div class="sheet-body">${descHtml(c.description)}</div></details>` : ""}
