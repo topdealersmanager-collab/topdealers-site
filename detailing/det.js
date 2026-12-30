@@ -264,6 +264,7 @@ if (PAGE === "service") {
   $("#s-time").textContent = s.time || c.time || "узгоджуємо на огляді";
   const img = (s.photos && s.photos[0] && s.photos[0][0]) || s.img || c.img;
   $("#s-img").src = img; $("#s-img").alt = s.name;
+  $("#s-3d").hidden = s.id !== "wrap-color";
   const add = $("#s-add"); add.dataset.id = s.id; add.onclick = () => toggleBag(s.id);
   const upd = () => { $("#s-price").textContent = priceText(s); };
   onCls.push(upd); renderCls(); upd();

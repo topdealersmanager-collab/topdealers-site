@@ -46,12 +46,13 @@ home = re.sub(r'<script src="assets/hero-videos.js[^>]*></script>', "", home).re
 open(os.path.join(ROOT, "studio.html"), "w", encoding="utf-8").write(home); print("built studio.html")
 
 # --- Окремий сайт детейлінгу: _build/detailing/{_head,_tail}.html + *.body.html → detailing/*.html
-DV = "4"
+DV = "5"
 DB = os.path.join(B, "detailing")
 dhead = open(os.path.join(DB, "_head.html"), encoding="utf-8").read().replace("<!--ICONS-->", part("icons.html"))
 dtail = open(os.path.join(DB, "_tail.html"), encoding="utf-8").read()
-for fn, title, page in [("index", "Top Dealers Detailing — детейлінг-центр у Львові", "home"), ("service", "Послуга — Top Dealers Detailing", "service"), ("case", "Наша робота — Top Dealers Detailing", "case")]:
+for fn, title, page in [("index", "Top Dealers Detailing — детейлінг-центр у Львові", "home"), ("service", "Послуга — Top Dealers Detailing", "service"), ("case", "Наша робота — Top Dealers Detailing", "case"), ("wrap", "Колір плівки у 3D — Top Dealers Detailing", "wrap")]:
     body = open(os.path.join(DB, fn + ".body.html"), encoding="utf-8").read()
+    if fn == "wrap": body += '<script defer src="wrap.js?v={V}"></script>\n'
     html = (dhead.replace("{TITLE}", title).replace("{PAGE}", page) + body + dtail).replace("{V}", DV)
     open(os.path.join(ROOT, "detailing", fn + ".html"), "w", encoding="utf-8").write(html)
     print("built detailing/" + fn + ".html")

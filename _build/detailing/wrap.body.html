@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="wrap.css?v={V}">
+<main class="wrap3">
+  <div class="w3" id="w3">
+    <canvas id="w3-c" data-model="wrap-car.glb?v={V}" tabindex="0" role="img" aria-label="3D-модель авто: колір плівки змінюється в панелі. Стрілки ліворуч і праворуч обертають авто."></canvas>
+    <div class="w3-load" aria-hidden="true"><i></i></div>
+    <p class="w3-hint" id="w3-hint">Покрутіть авто пальцем або мишкою</p>
+    <p class="w3-fail">3D не відкрилося в цьому браузері. Колір усе одно можна обрати в панелі й залишити заявку.</p>
+  </div>
+  <div class="w-panel">
+    <h1>Приміряйте колір плівки</h1>
+    <p class="w-name" id="w-name" aria-live="polite"></p>
+    <div class="w-col" id="w-col" role="radiogroup" aria-label="Колір плівки"></div>
+    <div class="w-fin" id="w-fin" role="radiogroup" aria-label="Фактура плівки"></div>
+    <div class="w-sw">
+      <label><span>Чорний дах</span><input type="checkbox" id="w-roof"></label>
+      <label><span>Тонування скла</span><input type="checkbox" id="w-tint"></label>
+      <label><span>Чорні диски</span><input type="checkbox" id="w-rim"></label>
+    </div>
+    <button class="btn big wide" id="w-book" type="button" data-book="Кольорова плівка">Дізнатися ціну для мого авто</button>
+    <p class="w-note">Відтінок на екрані орієнтовний. Точний підбираємо за каталогом плівок під час огляду авто.</p>
+  </div>
+</main>
+<p class="w-credit">3D-модель: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">CarConcept</a>, Eric Chadwick, DGG, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, зі змінами</p>
