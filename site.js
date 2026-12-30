@@ -301,7 +301,8 @@ function chips(c) {
 const filtersOn = () => !!(st.q || st.brand || st.model || st.fuel || st.drive || st.pmin || st.pmax || st.ymin || st.ymax || (st.sort && st.sort !== "new"));
 // фото картки плавно переходить у фото на сторінці авто (браузери з View Transitions)
 const nameShot = (b) => { const im = b.querySelector(".car-ph img"); if (im) im.style.viewTransitionName = "carphoto"; };
-const facts = (c) => [c.year, c.mileage, [c.volume && c.volume + " л", c.fuel].filter(Boolean).join(" "), c.drive && c.drive + " привід"].filter(Boolean);
+const low = (x) => String(x || "").toLowerCase();
+const facts = (c) => [c.year, c.mileage, [c.volume && c.volume + " л", low(c.fuel)].filter(Boolean).join(" "), c.drive && low(c.drive) + " привід"].filter(Boolean);
 const cardHTML = (c) => `
     <article class="car${c.origin === "official" ? " isoff" : ""}" tabindex="0" role="button" aria-label="${esc((c.year ? c.year + " " : "") + c.title)}" data-id="${c.id}">
       <div class="car-ph">${c.photos.length ? `<div class="trk">${c.photos.slice(0, 8).map((u, i) => `<img src="${esc(photo(u))}" alt="${esc(c.title)}, фото ${i + 1}" loading="lazy" draggable="false">`).join("")}</div>${c.photos.length > 1 ? `<span class="dots">${c.photos.slice(0, 8).map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span><button class="ph-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="ph-nav next" type="button" aria-label="Наступне фото">›</button>` : ""}` : ""}
@@ -807,7 +808,7 @@ function renderCarPage() {
   const text = `Вітаю! Цікавить ${name}${c.price ? ", " + price(c.price) : ""}. Чи актуально?`;
   const links = [[`${CATALOG_TG}car_${c.id}`, "Каталог у Telegram"], c.autoria_url && [c.autoria_url, "AUTO.RIA"], c.damage_url && [c.damage_url, "Історія з аукціону"]].filter(Boolean);
   const eq = c.equipment || [];
-  const big = [["Рік випуску", c.year], ["Пробіг", c.mileage], ["Двигун", eng], ["Привід", c.drive]].filter((x) => x[1]);
+  const big = [["Рік випуску", c.year], ["Пробіг", c.mileage], ["Двигун", low(eng)], ["Привід", low(c.drive)]].filter((x) => x[1]);
   box.innerHTML = `
   <section class="cv">
     <div class="cv-stage${c.origin === "official" ? " isoff" : ""}" id="cp-main">

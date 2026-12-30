@@ -165,7 +165,7 @@
   function text(k, now) {
     const c = set[k].d; document.querySelectorAll("#st-list button").forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-selected", i === k); });
     document.getElementById("st-prev").disabled = !k; document.getElementById("st-next").disabled = k === set.length - 1;
-    const put = () => { info.innerHTML = `<div><h2>${esc(c.title)}</h2><p class="m">${esc([c.year, meta(c)].filter(Boolean).join(", "))}</p></div><p class="p">${c.old_price && c.old_price > c.price ? `<s>${price(c.old_price)}</s>` : ""}${price(c.price)}</p><a class="btn" href="car.html?id=${c.id}">Детальніше про авто</a>`; info.classList.remove("out"); };
+    const put = () => { info.innerHTML = `<div><h2>${esc(c.title)}</h2><p class="m">${esc(facts(c).join(", "))}</p></div><p class="p">${c.old_price && c.old_price > c.price ? `<s>${price(c.old_price)}</s>` : ""}${price(c.price)}</p><a class="btn" href="car.html?id=${c.id}">Детальніше про авто</a>`; info.classList.remove("out"); };
     if (now) return put(); info.classList.add("out"); clearTimeout(text.t); text.t = setTimeout(put, 330);
   }
   function still() { const im = document.getElementById("st-still"); cv.hidden = true; im.hidden = false; if (set[idx]) { im.src = `assets/studio/${set[idx].c.id}.webp`; im.alt = set[idx].d.title; } }

@@ -10,8 +10,8 @@
 .w3.ready .w3-load, .w3.fail .w3-load { opacity: 0; }
 .w3-hint { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; text-align: center; color: var(--mut); font-size: 14.5px; pointer-events: none; transition: opacity .4s; opacity: 0; }
 .w3.ready .w3-hint { opacity: 1; } .w3 .w3-hint.gone { opacity: 0; }
-.w3-fail { display: none; position: absolute; inset: 0; margin: auto; height: max-content; max-width: 40ch; text-align: center; color: var(--mut); padding: 20px; }
-.w3.fail .w3-fail { display: block; }
+.w3-fail { display: none; position: absolute; inset: 0; margin: auto; height: max-content; max-width: min(760px, 92%); text-align: center; color: var(--mut); padding: 20px; }
+.w3.fail .w3-fail { display: block; } .w3-fail img { width: 100%; }
 .w-panel { display: flex; flex-direction: column; justify-content: center; padding: 32px var(--pad) 40px 8px; }
 .w-panel h1 { font-size: clamp(25px, 2.3vw, 33px); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
 .w-name { margin: 12px 0 22px; font-size: 17px; color: #C9C9CF; }

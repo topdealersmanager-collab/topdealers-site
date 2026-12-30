@@ -1,7 +1,7 @@
 """Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
 Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
 import json, os, re
-V = "28"
+V = "29"
 B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
 part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
 HEAD = """<!DOCTYPE html>
@@ -47,7 +47,7 @@ home = re.sub(r'<script src="assets/hero-videos.js[^>]*></script>', "", home).re
 open(os.path.join(ROOT, "studio.html"), "w", encoding="utf-8").write(home); print("built studio.html")
 
 # --- Окремий сайт детейлінгу: _build/detailing/{_head,_tail}.html + *.body.html → detailing/*.html
-DV = "5"
+DV = "6"
 DB = os.path.join(B, "detailing")
 dhead = open(os.path.join(DB, "_head.html"), encoding="utf-8").read().replace("<!--ICONS-->", part("icons.html"))
 dtail = open(os.path.join(DB, "_tail.html"), encoding="utf-8").read()
