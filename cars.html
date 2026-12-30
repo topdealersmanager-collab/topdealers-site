@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=27">
+<link rel="stylesheet" href="site.css?v=28">
+<link rel="stylesheet" href="calm.css?v=28">
 </head>
 <body data-page="cars">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -74,36 +75,36 @@
 </header>
 
 <div class="page-head">
-  <nav class="crumbs" aria-label="Навігація"><a href="./">Головна</a><span>Каталог</span></nav>
-  <h1 class="ttl">Каталог авто Top Dealers</h1>
-  <p class="sub" id="stock-count">Завантажуємо авто…</p>
+  <div class="cat-h"><h1>Авто в наявності</h1><p id="stock-count" aria-live="polite">Завантажуємо…</p></div>
   <div class="filters" role="search">
     <div class="f-row">
       <div class="f-in"><input type="search" id="q" placeholder="Пошук за назвою або роком" aria-label="Пошук авто" autocomplete="off"></div>
       <select id="brand" aria-label="Марка"><option value="">Марка</option></select>
       <select id="model" aria-label="Модель" disabled><option value="">Модель</option></select>
-      <select id="fuel" aria-label="Двигун"><option value="">Двигун</option></select>
-      <select id="drive" aria-label="Привід"><option value="">Привід</option></select>
-    </div>
-    <div class="f-rng">
-      <div class="rng"><h5>Вартість, $</h5><div>від <input id="pmin" inputmode="numeric" aria-label="Ціна від"> до <input id="pmax" inputmode="numeric" aria-label="Ціна до"></div></div>
-      <div class="rng"><h5>Рік випуску</h5><div>від <input id="ymin" inputmode="numeric" maxlength="4" aria-label="Рік від"> до <input id="ymax" inputmode="numeric" maxlength="4" aria-label="Рік до"></div></div>
-      <div class="rng"><h5>Сортування</h5><select id="sort" aria-label="Сортування">
+      <select id="sort" aria-label="Сортування">
         <option value="new">Нові надходження</option>
         <option value="cheap">Спершу дешевші</option>
         <option value="expensive">Спершу дорожчі</option>
         <option value="year">Новіші за роком</option>
         <option value="km">Менший пробіг</option>
-      </select></div>
+      </select>
+      <button class="f-more" id="f-more" type="button" aria-expanded="false" aria-controls="f-ext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Фільтри <b></b></button>
+    </div>
+    <div class="f-rng" id="f-ext">
+      <div class="f-two"><select id="fuel" aria-label="Двигун"><option value="">Двигун</option></select>
+      <select id="drive" aria-label="Привід"><option value="">Привід</option></select></div>
+      <div class="rng"><h5>Ціна, $</h5><div>від <input id="pmin" inputmode="numeric" aria-label="Ціна від"> до <input id="pmax" inputmode="numeric" aria-label="Ціна до"></div></div>
+      <div class="rng"><h5>Рік випуску</h5><div>від <input id="ymin" inputmode="numeric" maxlength="4" aria-label="Рік від"> до <input id="ymax" inputmode="numeric" maxlength="4" aria-label="Рік до"></div></div>
       <div class="f-slide" id="f-slide" hidden><div class="fs-top"><span>Бюджет</span><b id="fs-val"></b></div>
         <div class="fs-range"><i class="fs-track"></i><i class="fs-fill" id="fs-fill"></i><input type="range" id="fs-min" aria-label="Мінімальна ціна"><input type="range" id="fs-max" aria-label="Максимальна ціна"></div></div>
-      <div class="f-act"><button class="f-reset" type="button" id="f-reset">Скинути ✕</button><button class="btn sm" type="button" id="f-show">Показати пропозиції</button></div>
+      <div class="f-act"><button class="f-reset" type="button" id="f-reset">Скинути</button><button class="btn sm" type="button" id="f-show">Показати пропозиції</button></div>
     </div>
   </div>
-  <p class="hero-sold" id="sold-line" hidden style="margin-top:18px !important"></p>
 </div>
 
 <main class="cars-page">
+  <section id="prem" hidden><h2 class="cat-s">Преміум-добірка</h2><div class="prem" id="prem-list"></div></section>
+  <h2 class="cat-s" id="rest-h" hidden>Усі авто</h2>
   <div id="tdx-tools" hidden></div>
   <div id="tdx-saved" hidden></div>
   <div class="cars" id="cars"><p class="empty">Завантажуємо авто…</p></div>
@@ -198,6 +199,6 @@
 </nav>
 
 <script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>
-<script src="site.js?v=27"></script>
+<script src="site.js?v=28"></script>
 </body>
 </html>

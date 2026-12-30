@@ -1,7 +1,7 @@
 """Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
 Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
 import json, os, re
-V = "27"
+V = "28"
 B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
 part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
 HEAD = """<!DOCTYPE html>
@@ -20,7 +20,8 @@ HEAD = """<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v={v}">{extra_head}
+<link rel="stylesheet" href="site.css?v={v}">
+<link rel="stylesheet" href="calm.css?v={v}">{extra_head}
 </head>
 <body data-page="{page}">
 """

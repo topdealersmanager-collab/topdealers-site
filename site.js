@@ -16,8 +16,9 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";  // н
 let cars = [], usdRate = null, savedCtl = null;
 async function loadCars() {
   try {
-    const r = await fetch(`${API}/api/public/cars`);
-    const d = await r.json();
+    let d = null;
+    if (PAGE === "car") try { const k = JSON.parse(sessionStorage.getItem("td_cars") || "null"); if (k && Date.now() - k.t < 180000 && k.d.cars.some((c) => c.id === +new URLSearchParams(location.search).get("id"))) d = k.d; } catch (e) { /* */ }
+    if (!d) { d = await (await fetch(`${API}/api/public/cars`)).json(); try { sessionStorage.setItem("td_cars", JSON.stringify({ t: Date.now(), d })); } catch (e) { /* */ } }
     cars = (d.cars || []).filter((c) => c.status !== "sold");
     const w = $("#why-sold");
     if (w && d.sold_total) w.textContent = String(d.sold_total).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -275,7 +276,9 @@ function setupTools() {
     models(); syncUrl(); renderCars(); syncDD(); if (window.__fsSync) window.__fsSync();
   };
   const sh = $("#f-show");
-  if (sh) sh.onclick = () => $("#cars").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  const fm = $("#f-more"), box = $(".filters");
+  if (fm) fm.onclick = () => { const on = box.classList.toggle("open"); fm.setAttribute("aria-expanded", on); };
+  if (sh) sh.onclick = () => { if (fm) { box.classList.remove("open"); fm.setAttribute("aria-expanded", false); } $("#cars").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); };
 }
 function listForPage() {
   if (listOverride) return listOverride;
@@ -295,36 +298,46 @@ function chips(c) {
   return [["i-engine", eng], ["i-gauge", c.mileage], ["i-cal", c.year && c.year + " р."], ["i-drive", c.drive]]
     .filter((x) => x[1]).slice(0, 4).map(([i, v]) => `<span><i><svg><use href="#${i}"/></svg></i><em>${esc(v)}</em></span>`).join("");
 }
+const filtersOn = () => !!(st.q || st.brand || st.model || st.fuel || st.drive || st.pmin || st.pmax || st.ymin || st.ymax || (st.sort && st.sort !== "new"));
+// фото картки плавно переходить у фото на сторінці авто (браузери з View Transitions)
+const nameShot = (b) => { const im = b.querySelector(".car-ph img"); if (im) im.style.viewTransitionName = "carphoto"; };
+const facts = (c) => [c.year, c.mileage, [c.volume && c.volume + " л", c.fuel].filter(Boolean).join(" "), c.drive && c.drive + " привід"].filter(Boolean);
+const cardHTML = (c) => `
+    <article class="car${c.origin === "official" ? " isoff" : ""}" tabindex="0" role="button" aria-label="${esc((c.year ? c.year + " " : "") + c.title)}" data-id="${c.id}">
+      <div class="car-ph">${c.photos.length ? `<div class="trk">${c.photos.slice(0, 8).map((u, i) => `<img src="${esc(photo(u))}" alt="${esc(c.title)}, фото ${i + 1}" loading="lazy" draggable="false">`).join("")}</div>${c.photos.length > 1 ? `<span class="dots">${c.photos.slice(0, 8).map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span><button class="ph-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="ph-nav next" type="button" aria-label="Наступне фото">›</button>` : ""}` : ""}
+        ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}${c.spin ? '<span class="tag360">360°</span>' : ""}<span class="shine" aria-hidden="true"></span></div>
+      <h3 class="car-t"><a href="car.html?id=${c.id}">${esc(c.title)}</a></h3>
+      <p class="car-m">${facts(c).map(esc).join(", ")}</p>
+      <div class="car-b"><div><div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
+      ${uah(c.price) ? `<div class="car-u">${uah(c.price)}</div>` : ""}</div>
+      <button class="car-req" type="button">Заявка</button></div>
+    </article>`;
 function renderCars() {
   const list = listForPage();
   const n = cars.length;
   if ($("#stock-count")) $("#stock-count").textContent = n
-    ? (PAGE === "home" ? `Свіжі надходження. Усього в наявності — ${n} авто.` : `${n} авто в наявності · показано ${list.length}. Оновлюється разом із нашим Telegram-каналом.`)
+    ? (PAGE === "home" ? `Свіжі надходження. Усього в наявності — ${n} авто.` : list.length === n ? `${n} авто` : `${list.length} з ${n}`)
     : "Зараз усі авто розпродані — нові з'являться в Telegram-каналі першими.";
   if ($("#more")) $("#more").textContent = n ? `Усі авто (${n})` : "Усі авто";
   if ($("#f-show")) $("#f-show").textContent = `Показати ${list.length} ${plural(list.length, "пропозицію", "пропозиції", "пропозицій")}`;
+  if ($("#f-more")) { const k = ["fuel", "drive"].filter((x) => st[x]).length + (st.pmin || st.pmax ? 1 : 0) + (st.ymin || st.ymax ? 1 : 0); $("#f-more b").textContent = k || ""; }
+  if (!list.length && $("#prem")) { $("#prem").hidden = $("#rest-h").hidden = true; }
   if (!list.length) { $("#cars").innerHTML = '<p class="empty">За цим запитом авто немає. Змініть фільтри або натисніть «Скинути».</p>'; return; }
-  $("#cars").innerHTML = list.map((c) => `
-    <article class="car${c.origin === "official" ? " isoff" : ""}" tabindex="0" role="button" aria-label="${esc((c.year ? c.year + " " : "") + c.title)}" data-id="${c.id}">
-      <div class="car-ph">${c.photos.length ? `<div class="trk">${c.photos.slice(0, 8).map((u, i) => `<img src="${esc(photo(u))}" alt="${esc(c.title)}, фото ${i + 1}" loading="lazy" draggable="false">`).join("")}</div>${c.photos.length > 1 ? `<span class="dots">${c.photos.slice(0, 8).map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span><button class="ph-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="ph-nav next" type="button" aria-label="Наступне фото">›</button>` : ""}` : ""}
-        ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}</div>
-      <h3 class="car-t"><a href="car.html?id=${c.id}">${esc(c.title)}</a></h3>
-      <div class="car-p">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}<span class="val">${esc(price(c.price))}</span></div>
-      ${uah(c.price) ? `<div class="car-u">${uah(c.price)}</div>` : ""}
-      <div class="chipsx">${chips(c)}</div>
-      <button class="car-req" type="button">Залишити заявку</button>
-    </article>`).join("");
+  // найдорожчі авто — окремою добіркою з великими фото, поки фільтри не чіпали
+  const prem = $("#prem"), top = prem && !filtersOn() && list.length > 6 ? [...list].filter((c) => c.price).sort((a, b) => b.price - a.price).slice(0, 3) : [];
+  if (prem) { prem.hidden = !top.length; $("#prem-list").innerHTML = top.map(cardHTML).join(""); $("#rest-h").hidden = !top.length; }
+  $("#cars").innerHTML = list.filter((c) => !top.includes(c)).map(cardHTML).join("");
   revealCars();
   document.querySelectorAll(".car").forEach((b) => {
     const c = cars.find((x) => x.id === +b.dataset.id);
-    b.onclick = (e) => { if (e.target.closest("a")) return; openCar(c); };
+    b.onclick = (e) => { if (e.target.closest("a")) { nameShot(b); return; } nameShot(b); openCar(c); };
     b.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === b) { e.preventDefault(); openCar(c); } };
     b.querySelector(".car-req").onclick = (e) => {
       e.stopPropagation(); track(c.id, "site_lead");
       openLead({ direction: "sales", service: "Заявка на авто", title: "Заявка на авто", sub: `${c.year ? c.year + " " : ""}${c.title}${c.price ? ", " + price(c.price) : ""}`, car: c.id });
     };
     if (window.TDX) TDX.glow(b.querySelector(".car-ph"), c);
-    cardSwipe(b);
+    cardSwipe(b); cardTilt(b.querySelector(".car-ph"));
   });
   if (savedCtl) savedCtl.refresh();
 }
@@ -605,25 +618,7 @@ function uah(n) { return usdRate && n ? "≈ " + String(Math.round(n * usdRate /
 document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);
 function markLoaded(root) { (root || document).querySelectorAll("img").forEach((i) => { if (i.complete && i.naturalWidth) i.classList.add("ld"); }); }
 
-/* ---------- Авто з'являються по черзі, коли доходиш до них ---------- */
-function revealCars() {
-  markLoaded($("#cars"));
-  const items = [...document.querySelectorAll("#cars .car")];
-  if (!("IntersectionObserver" in window) || reduced) { items.forEach((x) => x.classList.add("in")); return; }
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const k = items.indexOf(e.target) % 4;
-    setTimeout(() => e.target.classList.add("in"), k * 90);
-    io.unobserve(e.target);
-  }), { threshold: 0.12 });
-  items.forEach((x) => io.observe(x));
-}
-(function revealSections() {
-  const els = document.querySelectorAll("main .ttl, .brands, .why, .svc, .steps, .markets, .split-ph, .vis-detail, .trust, .faq, .contacts, .filters, .opts, .screen, .fees, .reqs, .iform");
-  if (!("IntersectionObserver" in window) || reduced) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
-  els.forEach((x) => { x.classList.add("rv"); io.observe(x); });
-})();
+function revealCars() { document.querySelectorAll("#cars, #prem").forEach(markLoaded); }
 
 /* ---------- Фото віялом у картці авто ---------- */
 let galFlow = null;
@@ -808,41 +803,36 @@ function renderCarPage() {
   const ph = c.photos.map(photo);
   const model = c.brand && c.title.toLowerCase().startsWith(c.brand.toLowerCase()) ? c.title.slice(c.brand.length).trim() : c.title;
   const eng = [c.volume && c.volume + " л", c.fuel].filter(Boolean).join(", ");
-  const box4 = [["i-engine", "Двигун", eng], ["i-gauge", "Пробіг", c.mileage], ["i-cal", "Рік випуску", c.year], ["i-drive", "Привід", c.drive]].filter((x) => x[2]);
   const info = [["VIN", c.vin], ["Марка", c.brand], ["Модель", model], ["Рік випуску", c.year], ["Пробіг", c.mileage], ["Об'єм двигуна", c.volume && c.volume + " л"], ["Тип двигуна", c.fuel], ["Привід", c.drive], ["Походження", c.origin_label]].filter((x) => x[1]);
   const text = `Вітаю! Цікавить ${name}${c.price ? ", " + price(c.price) : ""}. Чи актуально?`;
   const links = [[`${CATALOG_TG}car_${c.id}`, "Каталог у Telegram"], c.autoria_url && [c.autoria_url, "AUTO.RIA"], c.damage_url && [c.damage_url, "Історія з аукціону"]].filter(Boolean);
   const eq = c.equipment || [];
+  const big = [["Рік випуску", c.year], ["Пробіг", c.mileage], ["Двигун", eng], ["Привід", c.drive]].filter((x) => x[1]);
   box.innerHTML = `
-  <section class="cp-top">
-    <div class="cp-gal${c.origin === "official" ? " isoff" : ""}">
-      <div class="cp-main" id="cp-main">
-        ${ph.length ? `<img id="cp-img" src="${esc(ph[0])}" alt="${esc(name)}, фото 1">` : ""}
-        ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}
-        ${ph.length > 1 ? `<button class="cp-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="cp-nav next" type="button" aria-label="Наступне фото">›</button><span class="cp-count" id="cp-count">1 / ${ph.length}</span>` : ""}
-        <button class="cp-full" type="button" aria-label="Відкрити фото на весь екран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </div>
-      ${ph.length > 1 ? `<div class="cp-thumbs" id="cp-thumbs">${ph.map((u, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'} aria-label="Фото ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+  <section class="cv">
+    <div class="cv-stage${c.origin === "official" ? " isoff" : ""}" id="cp-main">
+      ${ph.length ? `<i class="cv-bg" id="cv-bg" style="background-image:url('${esc(ph[0])}')"></i><img id="cp-img" src="${esc(ph[0])}" alt="${esc(name)}, фото 1" fetchpriority="high">` : ""}
+      ${c.origin === "official" ? '<span class="offtab">Офіційний автомобіль</span>' : ""}
+      ${ph.length > 1 ? `<button class="cp-nav prev" type="button" aria-label="Попереднє фото">‹</button><button class="cp-nav next" type="button" aria-label="Наступне фото">›</button><span class="cp-count" id="cp-count">1 / ${ph.length}</span>` : ""}
+      <button class="cp-full" type="button" aria-label="Відкрити фото на весь екран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-    <aside class="cp-side">
-      ${c.brand ? `<p class="cp-brand">${esc(c.brand)}</p>` : ""}
-      <h1 class="cp-title">${esc(model)}${c.year ? ` <span>${c.year}</span>` : ""}</h1>
-      <div class="cp-price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}${esc(price(c.price))}</div>
-      ${uah(c.price) ? `<p class="cp-uah">${uah(c.price)} за курсом НБУ</p>` : ""}
-      <div class="cp-specs">${box4.map(([i, k, v]) => `<div><i><svg><use href="#${i}"/></svg></i><span><small>${k}</small><b>${esc(v)}</b></span></div>`).join("")}</div>
-      <div class="cp-cta">
-        <button class="btn" type="button" id="cp-lead">Залишити заявку</button>
-        <a class="cp-round" href="https://t.me/${MANAGER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" aria-label="Написати менеджеру в Telegram" title="Написати в Telegram"><svg><use href="#i-tg"/></svg></a>
-        <a class="cp-round" href="tel:+380933306006" aria-label="Подзвонити" title="Подзвонити"><svg><use href="#i-phone"/></svg></a>
-      </div>
-      <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div>
-      </aside>
+    ${ph.length > 1 ? `<div class="cp-thumbs" id="cp-thumbs">${ph.map((u, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'} aria-label="Фото ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
   </section>
-  <section class="cp-acc">
-    ${c.description ? `<details open><summary>Опис</summary><div class="sheet-body">${descHtml(c.description)}</div></details>` : ""}
-    ${eq.length ? `<details${c.description ? "" : " open"}><summary>Комплектація <small>${eq.length}</small></summary><ul class="equip">${eq.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
-    <details><summary>Додаткова інформація</summary><dl class="cp-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>
+  <section class="cv-head">
+    <div><h1>${esc(c.title)}</h1>
+      <div class="sheet-links">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}${window.TDX && TDX.shareOn() ? '<button type="button" data-share>Поділитися</button>' : ""}</div></div>
+    <div class="cv-price"><div class="cp-price">${c.old_price ? `<s>${esc(price(c.old_price))}</s>` : ""}${esc(price(c.price))}</div>
+      ${uah(c.price) ? `<p class="cp-uah">${uah(c.price)} за курсом НБУ</p>` : ""}</div>
+    <div class="cp-cta">
+      <button class="btn" type="button" id="cp-lead">Залишити заявку</button>
+      <a class="cp-round" href="https://t.me/${MANAGER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" aria-label="Написати менеджеру в Telegram" title="Написати в Telegram"><svg><use href="#i-tg"/></svg></a>
+      <a class="cp-round" href="tel:+380933306006" aria-label="Подзвонити" title="Подзвонити"><svg><use href="#i-phone"/></svg></a>
+    </div>
   </section>
+  <dl class="cv-big">${big.map(([k, v]) => `<div><dd>${esc(v)}</dd><dt>${k}</dt></div>`).join("")}</dl>
+  ${c.description ? `<section class="cv-sec"><h2>Про авто</h2><div class="sheet-body">${descHtml(c.description)}</div></section>` : ""}
+  ${eq.length ? `<section class="cv-sec"><h2>Комплектація</h2><div><ul class="cv-eq" id="cv-eq">${eq.map((x, i) => `<li${i > 11 ? " hidden" : ""}>${esc(x)}</li>`).join("")}</ul>${eq.length > 12 ? `<button class="cv-more" type="button" id="cv-more">Показати всі ${eq.length}</button>` : ""}</div></section>` : ""}
+  <section class="cv-sec"><h2>Характеристики</h2><dl class="cp-info">${info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>
   <section class="cp-up">
     <h2 class="ttl">Разом із цим авто</h2>
     <div class="upsell">
@@ -860,7 +850,7 @@ function renderCarPage() {
   const go = (i) => {
     if (!ph.length) return;
     cur = (i + ph.length) % ph.length;
-    img.classList.remove("ld"); img.src = ph[cur]; img.alt = `${name}, фото ${cur + 1}`;
+    img.classList.remove("ld"); img.src = ph[cur]; $("#cv-bg").style.backgroundImage = `url('${ph[cur]}')`; img.alt = `${name}, фото ${cur + 1}`;
     if ($("#cp-count")) $("#cp-count").textContent = `${cur + 1} / ${ph.length}`;
     if (th) { th.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === cur)); const b = th.children[cur]; if (b) th.scrollTo({ left: b.offsetLeft - th.clientWidth / 2 + b.clientWidth / 2, behavior: reduced ? "auto" : "smooth" }); }
   };
@@ -873,6 +863,7 @@ function renderCarPage() {
   document.addEventListener("keydown", (e) => { if (!$("#sheet").hidden || !$("#lead").hidden) return; if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); });
   box.querySelector(".cp-full").onclick = () => { openSheet(c); if (galFlow) galFlow.go(cur); };
   if (img) img.onclick = () => { openSheet(c); if (galFlow) galFlow.go(cur); };
+  if ($("#cv-more")) $("#cv-more").onclick = (e) => { document.querySelectorAll("#cv-eq li").forEach((x) => x.hidden = false); e.target.remove(); };
   // дії
   $("#cp-lead").onclick = () => { track(c.id, "site_lead"); openLead({ direction: "sales", service: "Заявка на авто", title: "Заявка на авто", sub: `${name}${c.price ? ", " + price(c.price) : ""}`, car: c.id }); };
   box.querySelector(".cp-round").addEventListener("click", () => track(c.id, "site_write"));
@@ -954,6 +945,17 @@ function enhanceSelect(sel) {
 document.querySelectorAll(".filters select").forEach(enhanceSelect);
 
 /* ---------- Гортання фото прямо в картці (великі фото): свайп на телефоні, стрілки на комп'ютері ---------- */
+// картка нахиляється до курсора, по кузову йде світло; на телефоні світло пробігає раз, коли авто в центрі екрана
+const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced;
+const shineIO = !canTilt && !reduced && "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("glint"); shineIO.unobserve(e.target); } }), { rootMargin: "-30% 0px -30% 0px" }) : null;
+function cardTilt(ph) {
+  if (!ph) return;
+  if (!canTilt) { if (shineIO) shineIO.observe(ph); return; }
+  let raf = 0, e0;
+  ph.addEventListener("pointermove", (e) => { e0 = e; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const q = ph.getBoundingClientRect(), x = (e0.clientX - q.left) / q.width - .5, y = (e0.clientY - q.top) / q.height - .5;
+    ph.classList.add("live"); ph.style.cssText += `;--rx:${(-y * 7).toFixed(2)}deg;--ry:${(x * 9).toFixed(2)}deg;--px:${(-x * 2.4).toFixed(2)}%;--py:${(-y * 2).toFixed(2)}%;--sx:${((x + .5) * 100).toFixed(1)}%;--sy:${((y + .5) * 100).toFixed(1)}%`; }); });
+  ph.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); raf = 0; ph.classList.remove("live"); for (const k of ["--rx", "--ry", "--px", "--py"]) ph.style.removeProperty(k); });
+}
 function cardSwipe(card) {
   const trk = card.querySelector(".trk");
   if (!trk || trk.children.length < 2) return;
