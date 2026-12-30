@@ -856,6 +856,7 @@ function renderCarPage() {
   // галерея
   let cur = 0;
   const img = $("#cp-img"), th = $("#cp-thumbs");
+  if (window.TDX && TDX.spinBtn) TDX.spinBtn($("#cp-main"), c.spin, () => track(c.id, "site_spin"));
   const go = (i) => {
     if (!ph.length) return;
     cur = (i + ph.length) % ph.length;
