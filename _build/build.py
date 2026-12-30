@@ -1,7 +1,7 @@
 """Збирає сторінки сайту: _build/pages/*.html + спільні частини _build/parts/ → корінь репозиторію.
 Запуск: python3 _build/build.py  (після змін — збільшити V, щоб браузери взяли нові файли)."""
 import json, os, re
-V = "26"
+V = "27"
 B = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(B)
 part = lambda n: open(os.path.join(B, "parts", n), encoding="utf-8").read()
 HEAD = """<!DOCTYPE html>
@@ -37,6 +37,13 @@ for fn in sorted(os.listdir(os.path.join(B, "pages"))):
         f'\n<script src="https://worker-production-6816f790.up.railway.app/extras.js"></script>\n<script src="site.js?v={V}"></script>\n</body>\n</html>\n'
     open(os.path.join(ROOT, fn), "w", encoding="utf-8").write(html)
     print("built", fn)
+
+# --- Тестова сторінка 3D-студії: головна, де замість відео — студія (studio.html). Після «ок» студія переїде в index.html.
+home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+a, b = home.index("  <!-- ПЕРШИЙ ЕКРАН"), home.index("  <!-- Повне відео зі звуком -->")
+home = home[:a] + part("studio-hero.html").replace("{V}", V) + home[b:]
+home = re.sub(r'<script src="assets/hero-videos.js[^>]*></script>', "", home).replace("</title>", "</title>\n<meta name=\"robots\" content=\"noindex\">", 1)
+open(os.path.join(ROOT, "studio.html"), "w", encoding="utf-8").write(home); print("built studio.html")
 
 # --- Окремий сайт детейлінгу: _build/detailing/{_head,_tail}.html + *.body.html → detailing/*.html
 DV = "4"

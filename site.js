@@ -28,6 +28,7 @@ async function loadCars() {
     if ($("#cars")) $("#cars").innerHTML = '<p class="empty">Не вдалося завантажити авто. Подивіться їх у нашому Telegram-каналі.</p>';
     return;
   }
+  document.dispatchEvent(new CustomEvent("td:cars", { detail: cars }));
   if (PAGE === "home") { setHero(); renderBrands(); }
   if (PAGE === "cars") setupTools();
   setPickPhotos();

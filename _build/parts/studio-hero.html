@@ -1,0 +1,15 @@
+<link rel="stylesheet" href="studio.css?v={V}">
+  <!-- 3D-СТУДІЯ: зал зі світлодіодною стелею, на подіумі — авто з наявності -->
+  <section class="studio" id="studio" aria-label="Авто в наявності — студія">
+    <div class="st-stick">
+      <canvas id="st-c" aria-hidden="true"></canvas>
+      <img class="st-still" id="st-still" alt="" hidden>
+      <div class="st-head"><h1>Перевірені авто<br>з прозорою історією</h1></div>
+      <button class="st-nav prev" id="st-prev" type="button" aria-label="Попереднє авто"><svg><use href="#i-arrow"/></svg></button>
+      <button class="st-nav next" id="st-next" type="button" aria-label="Наступне авто"><svg><use href="#i-arrow"/></svg></button>
+      <div class="st-info" id="st-info" aria-live="polite"></div>
+      <div class="st-list" id="st-list" role="tablist" aria-label="Авто в студії"></div>
+    </div>
+  </section>
+<script src="assets/studio/cars.js?v={V}"></script>
+<script defer src="studio.js?v={V}"></script>
